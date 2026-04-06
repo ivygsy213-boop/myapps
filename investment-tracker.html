@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>My Portfolio</title>
+<style>
+:root {
+  --bg:#0d0d10; --bg2:#17171c; --bg3:#1e1e25; --bg4:#26262f;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+  --text:#eeeef0; --text2:#9090a8; --text3:#55556a;
+  --green:#1db870; --green-bg:rgba(29,184,112,0.11);
+  --red:#f0534a; --red-bg:rgba(240,83,74,0.11);
+  --amber:#f0a030; --amber-bg:rgba(240,160,48,0.11);
+  --blue:#4a8ff5; --blue-bg:rgba(74,143,245,0.11);
+  --purple:#9b7ef8; --purple-bg:rgba(155,126,248,0.11);
+  --teal:#26c6c6; --teal-bg:rgba(38,198,198,0.11);
+  --r:10px; --rs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+
+/* Layout */
+.app{max-width:1280px;margin:0 auto;padding:0 16px 60px}
+
+/* Header */
+.hdr{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 0 18px;gap:12px;flex-wrap:wrap}
+.hdr h1{font-size:20px;font-weight:700;letter-spacing:-0.3px}
+.sync-row{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--text3)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.hdr-btns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Banners */
+.banner{border-radius:var(--r);padding:12px 16px;margin-bottom:14px;font-size:13px;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.banner.amber{background:var(--amber-bg);border:1px solid rgba(240,160,48,0.25);color:var(--amber)}
+.banner.green{background:var(--green-bg);border:1px solid rgba(29,184,112,0.25);color:var(--green)}
+.banner.red{background:var(--red-bg);border:1px solid rgba(240,83,74,0.25);color:var(--red)}
+.banner a{color:inherit}
+.banner-fields{display:flex;gap:8px;flex:1;min-width:240px;flex-wrap:wrap}
+.banner-fields input{flex:1;min-width:120px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rs);padding:6px 10px;color:var(--text);font-size:12px}
+
+/* Metrics bar */
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:500px){.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:400px){.metrics{grid-template-columns:1fr}}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}
+.mlabel{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.mval{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.msub{font-size:11px;margin-top:2px}
+.pos{color:var(--green)} .neg{color:var(--red)} .neu{color:var(--text2)}
+
+/* Section nav */
+.snav{display:flex;gap:3px;margin-bottom:16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:4px;overflow-x:auto;scrollbar-width:none}
+.snav::-webkit-scrollbar{display:none}
+.snav-btn{flex:1;min-width:100px;padding:7px 14px;font-size:12px;font-weight:600;background:none;border:none;border-radius:var(--rs);cursor:pointer;color:var(--text3);transition:all .15s;white-space:nowrap;font-family:inherit}
+.snav-btn.active{background:var(--bg4);color:var(--text)}
+.snav-btn:hover:not(.active){color:var(--text2)}
+
+/* Tabs inside section */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:7px 15px;font-size:12px;font-weight:500;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;color:var(--text3);white-space:nowrap;margin-bottom:-1px;font-family:inherit;transition:color .15s}
+.tab.active{color:var(--text);border-bottom-color:var(--blue)}
+.tc{display:none}.tc.active{display:block}
+
+/* Card / Table */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.card.pad{padding:18px 20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+thead th{padding:9px 11px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;text-align:left;background:var(--bg3);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:11px 11px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text);font-size:13px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg3)}
+.erow td{text-align:center;color:var(--text3);padding:28px!important;font-size:13px}
+
+/* Badges */
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.03em}
+.bp{background:var(--green-bg);color:var(--green)}
+.bn{background:var(--red-bg);color:var(--red)}
+.bu{background:var(--bg4);color:var(--text2)}
+.ba{background:var(--amber-bg);color:var(--amber)}
+.bb{background:var(--blue-bg);color:var(--blue)}
+.bpu{background:var(--purple-bg);color:var(--purple)}
+.bt{background:var(--teal-bg);color:var(--teal)}
+
+/* Ticker cell */
+.tsym{font-weight:700;font-size:13px}
+.tname{font-size:11px;color:var(--text3);margin-top:1px}
+.platform-tag{font-size:10px;background:var(--bg3);color:var(--text2);padding:2px 7px;border-radius:4px;border:1px solid var(--border)}
+
+/* Progress */
+.prog{width:72px}
+.prog-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin:4px 0}
+.prog-fill{height:100%;border-radius:2px;transition:width .4s}
+.prog-lbl{font-size:10px;color:var(--text3)}
+
+/* Buttons */
+.btn{border:1px solid var(--border2);border-radius:var(--rs);padding:5px 11px;font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:var(--text2);transition:all .15s;font-family:inherit;white-space:nowrap}
+.btn:hover{background:var(--bg4);color:var(--text)}
+.btn.p{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.p:hover{opacity:.85}
+.btn.d{color:var(--red);border-color:rgba(240,83,74,.3)}.btn.d:hover{background:var(--red-bg)}
+.btn.sm{padding:3px 8px;font-size:11px}
+.brow{display:flex;gap:4px;flex-wrap:wrap}
+
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:22px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:18px}
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid .fg{margin-bottom:0}
+.full{grid-column:1/-1}
+.fg label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.fg input,.fg select,.fg textarea{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;color:var(--text);font-size:13px;font-family:inherit;transition:border .15s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blue)}
+.fg select option{background:var(--bg2)}
+.mfooter{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.sell-prev{background:var(--bg3);border-radius:var(--rs);padding:12px;margin-top:12px;font-size:12px;display:none}
+.spr{display:flex;justify-content:space-between;padding:3px 0}
+.spr.tot{border-top:1px solid var(--border);margin-top:4px;padding-top:8px;font-weight:700}
+
+/* Non-traded */
+.nt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:700px){.nt-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.nt-grid{grid-template-columns:1fr}}
+.nt-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:15px 16px;cursor:pointer;transition:border .15s}
+.nt-card:hover{border-color:var(--border2)}
+.nt-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.nt-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.nt-val{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.nt-sub{font-size:11px;color:var(--text2);margin-top:3px}
+
+/* Alloc chart */
+.arow{margin-bottom:9px}
+.alabel{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:3px}
+.abar{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.afill{height:100%;border-radius:3px}
+
+/* Responsive table hiding */
+@media(max-width:600px){
+  .hide-m{display:none}
+  table{min-width:400px}
+}
+
+/* Market filter buttons */
+.mkt-btn{border:1px solid var(--border2);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:var(--text3);transition:all .15s;font-family:inherit;white-space:nowrap}
+.mkt-btn:hover{background:var(--bg4);color:var(--text)}
+.mkt-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* Login screen */
+.login-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:9999;align-items:center;justify-content:center;padding:24px}
+.login-screen.show{display:flex}
+.login-box{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:32px 28px;width:100%;max-width:360px}
+.login-logo{font-size:28px;margin-bottom:6px}
+.login-title{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--text3);margin-bottom:24px}
+.login-err{background:var(--red-bg);border:1px solid rgba(240,83,74,.3);border-radius:var(--rs);padding:9px 12px;font-size:12px;color:var(--red);margin-bottom:14px;display:none}
+.login-foot{margin-top:16px;font-size:11px;color:var(--text3);text-align:center}
+.login-foot a{color:var(--blue);cursor:pointer;text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-screen show" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">📈</div>
+    <div class="login-title">My Portfolio</div>
+    <div class="login-sub" id="loginSub">Sign in to access your portfolio</div>
+    <div class="login-err" id="loginErr"></div>
+    <div class="fg" style="margin-bottom:12px">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="you@email.com" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="fg" style="margin-bottom:16px">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn p" style="width:100%;padding:10px;font-size:13px" onclick="doLogin()" id="loginBtn">Sign in</button>
+    <div class="login-foot">First time? <a onclick="doRegister()">Create account with this email &amp; password</a></div>
+    <div id="loginFbSetup" style="display:none;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">Paste your Firebase config to connect:</div>
+      <input id="fbConfig2" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px 10px;color:var(--text);font-size:11px;margin-bottom:8px" placeholder='{"apiKey":"...","projectId":"..."}'>
+      <button class="btn p" style="width:100%;font-size:12px" onclick="saveFirebase2()">Connect Firebase</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="mainApp" style="display:none">
+
+<!-- Header -->
+<div class="hdr">
+  <div>
+    <h1>My Portfolio</h1>
+    <div class="sync-row"><span class="dot" id="syncDot"></span><span id="syncStatus">Initialising...</span></div>
+  </div>
+  <div class="hdr-btns">
+    <button class="btn" onclick="refreshPrices()">↻ Prices</button>
+    <button class="btn p" id="addBtn" onclick="openAdd()">+ Add</button>
+  </div>
+</div>
+
+<!-- Firebase Setup Banner -->
+<div class="banner amber" id="fbBanner">
+  <div style="flex:1">
+    <strong>☁️ Cloud sync setup</strong> — paste your Firebase config to sync across all devices.
+    <a href="#" onclick="showFBHelp();return false" style="margin-left:6px;text-decoration:underline">How to get this free ↗</a>
+  </div>
+  <div class="banner-fields">
+    <input id="fbConfig" placeholder='Paste Firebase config JSON here...' style="font-size:11px">
+    <button class="btn p" onclick="saveFirebase()" style="white-space:nowrap">Connect</button>
+  </div>
+</div>
+
+<!-- Firebase Help Banner -->
+<div class="banner amber" id="fbHelp" style="display:none;flex-direction:column;gap:10px">
+  <strong>How to set up free Firebase sync (5 min):</strong>
+  <ol style="margin-left:16px;font-size:12px;line-height:2">
+    <li>Go to <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → Create project (any name)</li>
+    <li>Click <strong>Firestore Database</strong> → Create database → Start in <em>test mode</em></li>
+    <li>Go to <strong>Project Settings</strong> (gear icon) → Your apps → Add app → Web (&lt;/&gt;)</li>
+    <li>Copy the <code>firebaseConfig</code> object and paste it above</li>
+    <li>In Firestore rules, keep <em>test mode</em> (allows read/write for 30 days, then update rules)</li>
+  </ol>
+  <button class="btn" onclick="document.getElementById('fbHelp').style.display='none'">Close</button>
+</div>
+
+<!-- Finnhub API Banner -->
+<div class="banner amber" id="fhBanner">
+  <div style="flex:1">🔑 <strong>Finnhub key</strong> (US stocks &amp; crypto) — free at <a href="https://finnhub.io/register" target="_blank">finnhub.io</a></div>
+  <div class="banner-fields">
+    <input id="fhKeyInput" placeholder="Finnhub API key...">
+    <button class="btn p" onclick="saveFinnhub()">Save</button>
+  </div>
+</div>
+
+<!-- Alpha Vantage Banner -->
+<div class="banner amber" id="avBanner">
+  <div style="flex:1">🔑 <strong>Alpha Vantage key</strong> (Bursa .KL &amp; other intl stocks) — free at <a href="https://www.alphavantage.co/support/#api-key" target="_blank">alphavantage.co</a></div>
+  <div class="banner-fields">
+    <input id="avKeyInput" placeholder="Alpha Vantage API key...">
+    <button class="btn p" onclick="saveAV()">Save</button>
+  </div>
+</div>
+
+<!-- Alert Banner -->
+<div class="banner green" id="alertBanner" style="display:none"></div>
+
+<!-- Metrics -->
+<div class="metrics">
+  <div class="metric"><div class="mlabel">Total net worth</div><div class="mval" id="m-total">—</div></div>
+  <div class="metric"><div class="mlabel">Traded portfolio</div><div class="mval" id="m-traded">—</div></div>
+  <div class="metric"><div class="mlabel">Non-traded assets</div><div class="mval" id="m-nontraded">—</div></div>
+  <div class="metric"><div class="mlabel">Unrealised P&L</div><div class="mval" id="m-unreal">—</div><div class="msub" id="m-unreal-p"></div></div>
+  <div class="metric"><div class="mlabel">Realised P&L</div><div class="mval" id="m-real">—</div><div class="msub" id="m-real-p"></div></div>
+  <div class="metric"><div class="mlabel">Dividends received</div><div class="mval" id="m-divs">—</div><div class="msub" id="m-divs-sub" style="color:var(--green)"></div></div>
+</div>
+
+<!-- FX Rate bar -->
+<div id="fxBar" style="font-size:11px;color:var(--text3);margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+  <span>Rates to MYR:</span><span id="fxRateDisplay">Using fallback rates</span>
+  <span style="margin-left:auto;color:var(--text3)">All totals in MYR</span>
+</div>
+
+<!-- Section Nav -->
+<div class="snav">
+  <button class="snav-btn active" onclick="showSection('traded',this)">📈 Traded Assets</button>
+  <button class="snav-btn" onclick="showSection('nontraded',this)">🏦 Non-Traded Assets</button>
+  <button class="snav-btn" onclick="showSection('overview',this)">📊 Overview</button>
+</div>
+
+<!-- ═══════════════ TRADED SECTION ═══════════════ -->
+<div id="sec-traded">
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('t-holdings',this)">Holdings</button>
+    <button class="tab" onclick="showTab('t-alerts',this)">Alerts</button>
+    <button class="tab" onclick="showTab('t-history',this)">Sell history</button>
+    <button class="tab" onclick="showTab('t-dividends',this)">Dividends</button>
+  </div>
+
+  <!-- Holdings -->
+  <div class="tc active" id="tc-t-holdings">
+    <div id="mktFilterBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+      <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-right:2px">Market</span>
+      <button class="mkt-btn active" onclick="setMktFilter('ALL',this)">All</button>
+      <button class="mkt-btn" onclick="setMktFilter('US',this)">🇺🇸 US</button>
+      <button class="mkt-btn" onclick="setMktFilter('MY',this)">🇲🇾 Malaysia</button>
+      <button class="mkt-btn" onclick="setMktFilter('SG',this)">🇸🇬 Singapore</button>
+      <button class="mkt-btn" onclick="setMktFilter('HK',this)">🇭🇰 Hong Kong</button>
+      <button class="mkt-btn" onclick="setMktFilter('CRYPTO',this)">₿ Crypto</button>
+      <button class="mkt-btn" onclick="setMktFilter('OTHER',this)">🌐 Other</button>
+      <div id="mktSummary" style="margin-left:auto;font-size:12px;color:var(--text2)"></div>
+    </div>
+    <div style="margin-bottom:10px;position:relative">
+      <input id="holdingSearch" type="text" placeholder="🔍  Search by ticker or name..." oninput="renderHoldings()" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:8px 12px 8px 12px;color:var(--text);font-size:13px;font-family:inherit">
+    </div
+    </div>
+    <div class="card"><div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Asset</th><th class="hide-m">Platform</th><th>Qty</th>
+          <th class="hide-m">Buy date</th><th class="hide-m">Term</th>
+          <th>Cost / unit</th><th class="hide-m">Total cost</th>
+          <th>Price</th><th>Mkt value</th><th>P&L (unreal.)</th>
+          <th>Ann. return</th><th>Target / SL</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="hBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="tc" id="tc-t-alerts">
+    <div class="card"><div class="table-wrap">
+      <table>
+        <thead><tr><th>Asset</th><th>Current</th><th>Target</th><th>Stop-loss</th><th>Distance</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="aBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+
+  <!-- History -->
+  <div class="tc" id="tc-t-history">
+    <div class="card"><div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Asset</th><th class="hide-m">Platform</th><th>Qty</th>
+          <th>Buy cost</th><th>Sell price</th><th class="hide-m">Fees</th>
+          <th>Proceeds</th><th>P&L (real.)</th><th>Return</th>
+          <th class="hide-m">Sold</th><th class="hide-m">Term</th>
+        </tr></thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+  <!-- Dividends -->
+  <div class="tc" id="tc-t-dividends">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <button class="btn p" onclick="openAddDividend()">+ Record dividend</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+      <div class="metric"><div class="mlabel">Total dividends (MYR)</div><div class="mval" id="m-div-total">—</div></div>
+      <div class="metric"><div class="mlabel">This year</div><div class="mval" id="m-div-year">—</div></div>
+      <div class="metric"><div class="mlabel">Avg dividend yield</div><div class="mval" id="m-div-yield">—</div><div class="msub" id="m-div-yield-sub"></div></div>
+    </div>
+    <div class="card"><div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Asset</th><th>Ex-date</th><th>Pay date</th>
+          <th>Per share</th><th>Shares held</th><th>Amount</th>
+          <th>Amount (MYR)</th><th>Yield on cost</th><th>Notes</th><th></th>
+        </tr></thead>
+        <tbody id="divBody"></tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ NON-TRADED SECTION ═══════════════ -->
+<div id="sec-nontraded" style="display:none">
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+    <button class="btn p" onclick="openNtAdd()">+ Add non-traded asset</button>
+  </div>
+
+  <!-- Category cards -->
+  <div class="nt-grid" id="ntCats"></div>
+
+  <!-- All non-traded table -->
+  <div class="card"><div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Asset</th><th>Category</th><th>Institution</th>
+        <th>Currency</th><th>Current value</th><th>Contributions</th>
+        <th>Gain / loss</th><th>Last updated</th><th>Notes</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="ntBody"></tbody>
+    </table>
+  </div></div>
+</div>
+
+<!-- ═══════════════ OVERVIEW SECTION ═══════════════ -->
+<div id="sec-overview" style="display:none">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="card pad">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px">Asset allocation</div>
+      <div id="allocAll"></div>
+    </div>
+    <div class="card pad">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px">By platform / institution</div>
+      <div id="allocPlat"></div>
+    </div>
+  </div>
+  <div class="card pad" style="margin-top:14px">
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px">By market</div>
+    <div id="mktBreakdown"></div>
+  </div>
+  <div class="card pad" style="margin-top:14px">
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px">Performance ranking</div>
+    <div id="perfRows"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ══ ADD/EDIT HOLDING MODAL ══ -->
+<div class="modal-bg" id="modH">
+<div class="modal">
+  <h3 id="modHTitle">Add holding</h3>
+  <input type="hidden" id="h-id">
+  <div class="fgrid">
+    <div class="fg full"><label>Ticker / symbol *</label><input id="h-ticker" type="text" placeholder="e.g. AAPL, BTC, 1155.KL" style="text-transform:uppercase"></div>
+    <div class="fg full"><label>Asset name *</label><input id="h-name" type="text" placeholder="e.g. Apple Inc."></div>
+    <div class="fg"><label>Quantity *</label><input id="h-qty" type="number" placeholder="100" step="any"></div>
+    <div class="fg"><label>Buy price / unit *</label><input id="h-buy" type="number" placeholder="0.00" step="any"></div>
+    <div class="fg"><label>Buy date *</label><input id="h-date" type="date"></div>
+    <div class="fg"><label>Fees &amp; commissions</label><input id="h-fees" type="number" placeholder="0.00" step="any"></div>
+    <div class="fg"><label>Asset type</label>
+      <select id="h-type"><option value="stock">Stock / ETF</option><option value="crypto">Crypto</option><option value="bond">Bond</option><option value="reit">REIT</option><option value="forex">Forex</option><option value="other">Other</option></select>
+    </div>
+    <div class="fg"><label>Currency</label>
+      <select id="h-cur"><option>USD</option><option>MYR</option><option>SGD</option><option>EUR</option><option>GBP</option><option>HKD</option><option>AUD</option><option>JPY</option></select>
+    </div>
+    <div class="fg full"><label>Brokerage / platform</label><input id="h-plat" type="text" placeholder="e.g. Interactive Brokers, Luno, Rakuten"></div>
+    <div class="fg"><label>Target sell price</label><input id="h-target" type="number" placeholder="Optional" step="any"></div>
+    <div class="fg"><label>Stop-loss price</label><input id="h-stop" type="number" placeholder="Optional" step="any"></div>
+    <div class="fg full"><label>Manual price override <span style="font-weight:400;color:var(--text3)">(use when live price unavailable)</span></label><input id="h-manual" type="number" placeholder="Leave blank to use live price" step="any"></div>
+    <div class="fg full"><label>Notes</label><input id="h-notes" type="text" placeholder="Optional"></div>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeM('modH')">Cancel</button>
+    <button class="btn p" onclick="submitH()">Save</button>
+  </div>
+</div></div>
+
+<!-- ══ SELL MODAL ══ -->
+<div class="modal-bg" id="modS">
+<div class="modal">
+  <h3>Sell — <span id="sLabel"></span></h3>
+  <input type="hidden" id="s-id">
+  <div class="fgrid">
+    <div class="fg"><label>Quantity *</label><input id="s-qty" type="number" step="any" oninput="sellPrev()"></div>
+    <div class="fg"><label>Sell price / unit *</label><input id="s-price" type="number" step="any" oninput="sellPrev()"></div>
+    <div class="fg"><label>Sell fees</label><input id="s-fees" type="number" placeholder="0.00" step="any" oninput="sellPrev()"></div>
+    <div class="fg"><label>Date</label><input id="s-date" type="date"></div>
+  </div>
+  <div class="sell-prev" id="sellPrev">
+    <div class="spr"><span style="color:var(--text3)">Gross proceeds</span><span id="sp1">—</span></div>
+    <div class="spr"><span style="color:var(--text3)">Sell fees</span><span id="sp2">—</span></div>
+    <div class="spr"><span style="color:var(--text3)">Cost basis</span><span id="sp3">—</span></div>
+    <div class="spr tot"><span>Realised P&L</span><span id="sp4">—</span></div>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeM('modS')">Cancel</button>
+    <button class="btn p" onclick="confirmSell()">Confirm</button>
+  </div>
+</div></div>
+
+<!-- ══ NON-TRADED MODAL ══ -->
+<div class="modal-bg" id="modNT">
+<div class="modal">
+  <h3 id="ntTitle">Add non-traded asset</h3>
+  <input type="hidden" id="nt-id">
+  <div class="fgrid">
+    <div class="fg full"><label>Asset name *</label><input id="nt-name" type="text" placeholder="e.g. EPF Account 1, Prudential Life Plan"></div>
+    <div class="fg"><label>Category *</label>
+      <select id="nt-cat">
+        <option value="epf">EPF (Malaysia)</option>
+        <option value="mpf">MPF (Hong Kong)</option>
+        <option value="cpf">CPF (Singapore)</option>
+        <option value="pension">Pension / Retirement</option>
+        <option value="insurance">Insurance</option>
+        <option value="property">Property</option>
+        <option value="savings">Fixed Deposit / Savings</option>
+        <option value="asnb">ASNB / Unit Trust</option>
+        <option value="gold">Physical Gold / Silver</option>
+        <option value="business">Business equity</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="fg"><label>Institution / Provider</label><input id="nt-inst" type="text" placeholder="e.g. KWSP, AIA, Bank Islam"></div>
+    <div class="fg"><label>Currency</label>
+      <select id="nt-cur"><option>MYR</option><option>USD</option><option>SGD</option><option>HKD</option><option>EUR</option><option>GBP</option><option>AUD</option></select>
+    </div>
+    <div class="fg"><label>Current value *</label><input id="nt-val" type="number" placeholder="0.00" step="any"></div>
+    <div class="fg"><label>Total contributions</label><input id="nt-contrib" type="number" placeholder="0.00" step="any"></div>
+    <div class="fg full"><label>Last updated date</label><input id="nt-date" type="date"></div>
+    <div class="fg full"><label>Notes</label><input id="nt-notes" type="text" placeholder="e.g. Employer contributions included, policy number..."></div>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeM('modNT')">Cancel</button>
+    <button class="btn p" onclick="submitNT()">Save</button>
+  </div>
+</div></div>
+
+<!-- ══ DIVIDEND MODAL ══ -->
+<div class="modal-bg" id="modDiv">
+<div class="modal">
+  <h3 id="divTitle">Record dividend</h3>
+  <input type="hidden" id="div-id">
+  <div class="fgrid">
+    <div class="fg full"><label>Asset *</label>
+      <select id="div-ticker" style="width:100%"><option value="">— select holding —</option></select>
+    </div>
+    <div class="fg"><label>Ex-dividend date *</label><input id="div-exdate" type="date"></div>
+    <div class="fg"><label>Pay date</label><input id="div-paydate" type="date"></div>
+    <div class="fg"><label>Amount per share *</label><input id="div-per-share" type="number" placeholder="0.00" step="any"></div>
+    <div class="fg"><label>Shares held at ex-date</label><input id="div-shares" type="number" placeholder="Auto from holding" step="any" style="background:var(--bg4)"><div style="font-size:10px;color:var(--text3);margin-top:3px">Auto-filled from your holding · edit if different at ex-date</div></div>
+    <div class="fg"><label>Currency</label>
+      <select id="div-cur"><option>MYR</option><option>USD</option><option>SGD</option><option>HKD</option><option>EUR</option><option>GBP</option><option>AUD</option></select>
+    </div>
+    <div class="fg full"><label>Notes</label><input id="div-notes" type="text" placeholder="e.g. Q3 2024 interim dividend"></div>
+  </div>
+  <div id="divPreview" style="background:var(--bg3);border-radius:var(--rs);padding:12px;margin-top:12px;font-size:13px;display:none">
+    <div style="display:flex;justify-content:space-between;padding:3px 0"><span style="color:var(--text3)">Total received</span><span id="dp-total">—</span></div>
+    <div style="display:flex;justify-content:space-between;padding:3px 0"><span style="color:var(--text3)">In MYR</span><span id="dp-myr">—</span></div>
+    <div style="display:flex;justify-content:space-between;padding:3px 0;font-weight:600"><span style="color:var(--text3)">Yield on cost</span><span id="dp-yoc" class="pos">—</span></div>
+  </div>
+  <div class="mfooter">
+    <button class="btn" onclick="closeM('modDiv')">Cancel</button>
+    <button class="btn p" onclick="submitDividend()">Save</button>
+  </div>
+</div></div>
+
+<!-- Firebase + App Scripts -->
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, doc, setDoc, getDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+
+/* ─── State ─── */
+let holdings=[], sellHistory=[], nonTraded=[], dividends=[], realised=0, prices={};
+let activeMarketFilter='ALL';
+let fxRates={}; // rates to MYR: {USD:4.7, SGD:3.5, HKD:0.6, ...}
+const BASE_CURRENCY='MYR';
+let db=null, unsubscribe=null;
+let fhKey='', avKey='', fbReady=false, auth=null;
+const avCache={}; // cache AV prices {ticker:{price,ts}}
+const UID='portfolio_v1'; // single-user doc key
+
+const SYM={USD:'$',MYR:'RM ',SGD:'S$',EUR:'€',GBP:'£',HKD:'HK$',AUD:'A$',JPY:'¥'};
+// Fallback FX rates to MYR (used if API unavailable)
+const FX_FALLBACK={USD:4.45,SGD:3.30,HKD:0.571,EUR:4.82,GBP:5.70,AUD:2.82,JPY:0.0298,MYR:1};
+function toMYR(amount,currency){
+  if(currency==='MYR') return amount;
+  const rate=fxRates[currency]||FX_FALLBACK[currency]||1;
+  return amount*rate;
+}
+function fmtMYR(v){
+  if(v===null||v===undefined||isNaN(v))return'—';
+  const abs=Math.abs(v);
+  const f=abs>=1000000?(abs/1000000).toFixed(2)+'M':abs>=1000?abs.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}):abs.toFixed(2);
+  return (v<0?'-':'')+'RM '+f;
+}
+const NT_META={
+  epf:{icon:'🏛️',label:'EPF',color:'var(--blue)'},
+  mpf:{icon:'🇭🇰',label:'MPF',color:'var(--blue)'},
+  cpf:{icon:'🇸🇬',label:'CPF',color:'var(--blue)'},
+  pension:{icon:'👴',label:'Pension',color:'var(--purple)'},
+  insurance:{icon:'🛡️',label:'Insurance',color:'var(--teal)'},
+  property:{icon:'🏠',label:'Property',color:'var(--amber)'},
+  savings:{icon:'🏦',label:'Savings / FD',color:'var(--green)'},
+  asnb:{icon:'📋',label:'ASNB / UT',color:'var(--blue)'},
+  gold:{icon:'🪙',label:'Gold / Silver',color:'var(--amber)'},
+  business:{icon:'💼',label:'Business',color:'var(--purple)'},
+  other:{icon:'📦',label:'Other',color:'var(--text2)'}
+};
+const COLORS=['#4a8ff5','#1db870','#f0a030','#9b7ef8','#f0534a','#26c6c6','#fb923c','#e879f9','#facc15','#a3e635'];
+
+/* ─── Firebase ─── */
+window.saveFirebase = async function() {
+  const raw = document.getElementById('fbConfig').value.trim();
+  document.getElementById('loginSub').textContent='Connecting to Firebase...';
+  let cfg;
+  try { cfg = JSON.parse(raw); } catch(e) { alert('Invalid JSON — copy the full firebaseConfig object.'); return; }
+  if (!cfg.apiKey || !cfg.projectId) { alert('Missing apiKey or projectId.'); return; }
+  localStorage.setItem('fb_cfg', JSON.stringify(cfg));
+  await initFB(cfg);
+};
+
+async function initFB(cfg) {
+  try {
+    const app = initializeApp(cfg, 'portfolio');
+    db = getFirestore(app);
+    auth = getAuth(app);
+    document.getElementById('fbBanner').style.display='none';
+    // Watch auth state
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        document.getElementById('loginScreen').classList.remove('show');
+        document.getElementById('mainApp').style.display='block';
+        // Add sign out button
+        if (!document.getElementById('signOutBtn')) {
+          const btn = document.createElement('button');
+          btn.id='signOutBtn'; btn.className='btn'; btn.textContent='Sign out';
+          btn.onclick=()=>signOut(auth);
+          document.querySelector('.hdr-btns').prepend(btn);
+        }
+        setSyncStatus('loading','Loading data...');
+        const snap = await getDoc(doc(db, 'portfolio', UID));
+        if (snap.exists()) mergeData(snap.data());
+        if (unsubscribe) unsubscribe();
+        unsubscribe = onSnapshot(doc(db, 'portfolio', UID), (s) => {
+          if (s.exists()) { mergeData(s.data()); render(); }
+        });
+        setSyncStatus('live','Synced live');
+        fbReady=true;
+        render();
+        // Ensure default tab is visible after login
+        document.querySelectorAll('.tc').forEach(t=>t.classList.remove('active'));
+        const defTab=document.getElementById('tc-t-holdings');
+        if(defTab) defTab.classList.add('active');
+        if(fhKey) refreshPrices();
+      } else {
+        document.getElementById('loginScreen').classList.add('show');
+        document.getElementById('mainApp').style.display='none';
+        fbReady=false;
+        setSyncStatus('none','Not signed in');
+      }
+    });
+  } catch(e) {
+    setSyncStatus('err','Sync error: '+e.message);
+    showLoginErr('Connection failed: '+e.message);
+  }
+}
+
+window.doLogin = async function() {
+  if (!auth) { showLoginErr('Set up Firebase first — reload and paste your Firebase config.'); return; }
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showLoginErr('Enter your email and password.'); return; }
+  const btn = document.getElementById('loginBtn');
+  btn.textContent='Signing in...'; btn.disabled=true;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    let msg = 'Incorrect email or password.';
+    if (e.code==='auth/user-not-found') msg='No account found. Use "Create account" below.';
+    if (e.code==='auth/too-many-requests') msg='Too many attempts. Try again later.';
+    if (e.code==='auth/network-request-failed') msg='Network error. Check your connection.';
+    showLoginErr(msg);
+  }
+  btn.textContent='Sign in'; btn.disabled=false;
+};
+
+window.doRegister = async function() {
+  if (!auth) { showLoginErr('Set up Firebase first — reload and paste your Firebase config.'); return; }
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showLoginErr('Enter an email and password to create your account.'); return; }
+  if (pass.length < 6) { showLoginErr('Password must be at least 6 characters.'); return; }
+  if (!confirm('Create a new account with this email and password?')) return;
+  try {
+    await createUserWithEmailAndPassword(auth, email, pass);
+  } catch(e) {
+    let msg = 'Could not create account.';
+    if (e.code==='auth/email-already-in-use') msg='Account already exists. Try signing in.';
+    if (e.code==='auth/invalid-email') msg='Invalid email address.';
+    showLoginErr(msg);
+  }
+};
+
+function showLoginErr(msg) {
+  const el=document.getElementById('loginErr');
+  el.textContent=msg; el.style.display='block';
+}
+
+window.saveFirebase2 = async function() {
+  const raw = document.getElementById('fbConfig2').value.trim();
+  let cfg;
+  try { cfg = JSON.parse(raw); } catch(e) { showLoginErr('Invalid JSON — paste the full { } config object.'); return; }
+  if (!cfg.apiKey || !cfg.projectId) { showLoginErr('Missing apiKey or projectId.'); return; }
+  localStorage.setItem('fb_cfg', JSON.stringify(cfg));
+  document.getElementById('fbConfig').value = raw;
+  document.getElementById('loginSub').textContent = 'Connecting...';
+  await initFB(cfg);
+};
+
+function mergeData(d) {
+  if (d.holdings) holdings=d.holdings;
+  if (d.sellHistory) sellHistory=d.sellHistory;
+  if (d.nonTraded) nonTraded=d.nonTraded;
+  if (d.realised!==undefined) realised=d.realised;
+  if (d.dividends) dividends=d.dividends;
+}
+
+async function cloudSave() {
+  if (!db) { localSave(); return; }
+  try {
+    await setDoc(doc(db,'portfolio',UID), {holdings,sellHistory,nonTraded,dividends,realised});
+    setSyncStatus('live','Saved · '+ new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit'}));
+  } catch(e) { setSyncStatus('err','Save failed'); localSave(); }
+}
+
+function localSave() {
+  try { localStorage.setItem('ptf_local',JSON.stringify({holdings,sellHistory,nonTraded,dividends,realised})); } catch(e){}
+}
+function localLoad() {
+  try {
+    const d=JSON.parse(localStorage.getItem('ptf_local')||'null');
+    if (d) { mergeData(d); return true; }
+  } catch(e){}
+  return false;
+}
+
+function setSyncStatus(state, txt) {
+  const dot=document.getElementById('syncDot');
+  const lbl=document.getElementById('syncStatus');
+  lbl.textContent=txt;
+  dot.style.background=state==='live'?'var(--green)':state==='err'?'var(--red)':'var(--amber)';
+}
+
+/* ─── Finnhub ─── */
+window.saveFinnhub = function() {
+  fhKey=document.getElementById('fhKeyInput').value.trim();
+  if (!fhKey) return;
+  localStorage.setItem('fh_key',fhKey);
+  document.getElementById('fhBanner').style.display='none';
+  refreshPrices();
+};
+
+/* ─── Alpha Vantage ─── */
+window.saveAV = function() {
+  avKey=document.getElementById('avKeyInput').value.trim();
+  if (!avKey) return;
+  localStorage.setItem('av_key',avKey);
+  document.getElementById('avBanner').style.display='none';
+  refreshPrices();
+};
+
+function isAVStock(ticker) {
+  // .KL (Bursa) and .HK (HKEX) go to Alpha Vantage — Finnhub free tier doesn't cover these
+  return /\.(KL|HK)$/i.test(ticker);
+}
+function isSIStock(ticker) {
+  // SGX (.SI) — try Finnhub first, AV as fallback
+  return /\.SI$/i.test(ticker);
+}
+function detectMarket(ticker) {
+  const t = ticker.toUpperCase();
+  if (/\.KL$/i.test(t)) return 'MY';
+  if (/\.SI$/i.test(t)) return 'SG';
+  if (/\.HK$/i.test(t)) return 'HK';
+  if (/\.(L|AX|TO|PA|DE|MC|MI|CO|OL|ST|HE|BR|LS|AS|VX|SW)$/i.test(t)) return 'OTHER';
+  return 'US'; // default US/crypto
+}
+
+async function fetchQ(ticker, type) {
+  const t = ticker.toUpperCase();
+  if (type === 'crypto') return fetchFinnhub('BINANCE:' + t.replace(/[-/]USD[T]?$/i,'') + 'USDT');
+  if (isAVStock(t)) return fetchAlphaVantage(t);  // .KL and .HK → Alpha Vantage directly
+  const p = await fetchFinnhub(t);                 // US and .SI → Finnhub first
+  if (p) return p;
+  if (isSIStock(t)) return fetchAlphaVantage(t);  // .SI fallback to AV
+  return null;
+}
+
+async function fetchFinnhub(symbol) {
+  if (!fhKey) return null;
+  try {
+    const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(symbol)}&token=${fhKey}`);
+    if(!r.ok) return null;
+    const d=await r.json(); return (d.c && d.c>0)?d.c:null;
+  } catch(e){return null;}
+}
+
+async function fetchAlphaVantage(ticker) {
+  if (!avKey) return null;
+  // Check cache — AV is 25 req/day so cache for 30 min
+  const cached = avCache[ticker];
+  if (cached && (Date.now()-cached.ts) < 1800000) return cached.price;
+  try {
+    const r=await fetch(`https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(ticker)}&apikey=${avKey}`);
+    if(!r.ok) return null;
+    const d=await r.json();
+    const price = parseFloat(d['Global Quote']?.['05. price']);
+    if (!price || isNaN(price)) return null;
+    avCache[ticker]={price, ts:Date.now()};
+    return price;
+  } catch(e){return null;}
+}
+
+/* ─── FX Rates ─── */
+async function fetchFXRates() {
+  if (!fhKey) { fxRates={}; updateFXBar(); return; }
+  try {
+    // Single call: get all rates based in USD, then derive MYR cross rates
+    const r=await fetch(`https://finnhub.io/api/v1/forex/rates?base=USD&token=${fhKey}`);
+    if(!r.ok) throw new Error('FX fetch failed');
+    const d=await r.json();
+    const q=d.quote||{};
+    // MYR per USD
+    const usdToMyr=q.MYR;
+    if(!usdToMyr||usdToMyr<=0) throw new Error('No MYR rate returned');
+    // Derive each currency's MYR rate: MYR/X = (MYR/USD) / (X/USD)
+    fxRates.USD=usdToMyr;
+    const others=['SGD','HKD','EUR','GBP','AUD','JPY'];
+    others.forEach(cur=>{
+      const xPerUsd=q[cur];
+      if(xPerUsd&&xPerUsd>0) fxRates[cur]=usdToMyr/xPerUsd;
+    });
+    console.log('FX rates (MYR base):', fxRates);
+    updateFXBar();
+  } catch(e) {
+    console.log('FX fetch failed, using fallback rates:', e.message);
+    fxRates={};
+    updateFXBar();
+  }
+}
+
+function updateFXBar(){
+  const display=document.getElementById('fxRateDisplay');
+  if(!display) return;
+  const used=Object.keys(FX_FALLBACK).filter(c=>c!=='MYR');
+  const parts=used.map(c=>{
+    const live=fxRates[c], fallback=FX_FALLBACK[c];
+    const rate=live||fallback;
+    const isLive=!!live;
+    return `<span title="${isLive?'Live rate':'Fallback rate'}">${c}: ${rate.toFixed(3)}${isLive?'':' *'}</span>`;
+  });
+  display.innerHTML=parts.join(' &nbsp;·&nbsp; ')+(Object.keys(fxRates).length===0?' <span style="color:var(--amber)">* fallback rates (add Finnhub key for live)</span>':'');
+}
+
+window.refreshPrices = async function() {
+  const btn=document.querySelector('.btn[onclick="refreshPrices()"]');
+  if(btn){btn.textContent='↻ Loading...';btn.disabled=true;}
+  await fetchFXRates();
+  await Promise.all(holdings.map(async h=>{
+    const p=await fetchQ(h.ticker,h.type);
+    if(p) prices[h.ticker.toUpperCase()]=p;
+  }));
+  const now=new Date().toLocaleTimeString('en',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const sources=[];
+  if(fhKey) sources.push('Finnhub');
+  if(avKey) sources.push('AV');
+  if(sources.length) setSyncStatus('live', sources.join('+') + ' · ' + now);
+  else setSyncStatus('none','No price API keys set');
+  render();
+  if(btn){btn.textContent='↻ Prices';btn.disabled=false;}
+};
+
+function gp(h){ return prices[h.ticker.toUpperCase()]||h.manualPrice||h.buyPrice; }
+function haslivePrice(h){ return !!(prices[h.ticker.toUpperCase()]||h.manualPrice); }
+function needsAV(h){ return isAVStock(h.ticker.toUpperCase()) && !avKey; }
+function needsFH(h){ return !isAVStock(h.ticker.toUpperCase()) && h.type!=='crypto' && !fhKey; }
+
+/* ─── Helpers ─── */
+function s(c){return SYM[c]||'$';}
+function fmt(v,c){
+  if(v===null||v===undefined||isNaN(v))return'—';
+  const sym=s(c),abs=Math.abs(v);
+  const f=abs>=1e6?(abs/1e6).toFixed(2)+'M':abs>=1000?abs.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2}):abs.toFixed(2);
+  return (v<0?'-':'')+sym+f;
+}
+function pct(v){return(v>=0?'+':'')+v.toFixed(2)+'%';}
+function daysBetween(d1,d2){return Math.floor((new Date(d2)-new Date(d1))/86400000);}
+function holdStr(buyDate){
+  const d=daysBetween(buyDate,new Date().toISOString().split('T')[0]);
+  if(d<0)return'—';if(d<30)return d+'d';if(d<365)return Math.floor(d/30)+'mo';
+  const y=Math.floor(d/365),m=Math.floor((d%365)/30);return y+'y'+(m?' '+m+'mo':'');
+}
+function termType(buyDate){return daysBetween(buyDate,new Date().toISOString().split('T')[0])>=365?'Long-term':'Short-term';}
+
+/* ─── Render ─── */
+function render(){renderMetrics();renderHoldings();renderAlerts();renderHistory();renderNT();renderDividends();renderOverview();checkAlerts();updateFXBar();}
+
+function renderMetrics(){
+  // Convert everything to MYR
+  let tv=0,tc=0;
+  holdings.forEach(h=>{
+    const p=gp(h);
+    tv+=toMYR(h.qty*p, h.currency);
+    tc+=toMYR(h.qty*h.buyPrice+h.fees, h.currency);
+  });
+  // Exclude insurance from net worth (it's a liability/future benefit, not liquid asset)
+  const ntv=nonTraded.reduce((a,n)=>n.cat==='insurance'?a:a+toMYR(n.value||0, n.currency||'MYR'),0);
+  const ntvInsurance=nonTraded.filter(n=>n.cat==='insurance').reduce((a,n)=>a+toMYR(n.value||0,n.currency||'MYR'),0);
+  const realisedMYR=toMYR(realised,'USD'); // realised stored in mixed, approximate as USD
+  const unreal=tv-tc, uPct=tc>0?(unreal/tc)*100:0, rPct=tc>0?(realisedMYR/tc)*100:0;
+  // Update metric labels to show MYR
+  document.getElementById('m-total').textContent=fmtMYR(tv+ntv);
+  document.getElementById('m-traded').textContent=fmtMYR(tv);
+  document.getElementById('m-nontraded').textContent=fmtMYR(ntv);
+  // Add insurance footnote to metric label
+  const ntLabel=document.querySelector('#m-nontraded')?.closest('.metric')?.querySelector('.mlabel');
+  if(ntLabel) ntLabel.innerHTML=ntvInsurance>0?'Non-traded assets <span style="font-size:9px;color:var(--text3)">(excl. insurance)</span>':'Non-traded assets';
+  const mu=document.getElementById('m-unreal'); mu.textContent=fmtMYR(unreal); mu.className='mval '+(unreal>=0?'pos':'neg');
+  const mup=document.getElementById('m-unreal-p'); mup.textContent=pct(uPct); mup.className='msub '+(unreal>=0?'pos':'neg');
+  const mr=document.getElementById('m-real'); mr.textContent=fmtMYR(realisedMYR); mr.className='mval '+(realisedMYR>0?'pos':realisedMYR<0?'neg':'neu');
+  const mrp=document.getElementById('m-real-p'); mrp.textContent=pct(rPct); mrp.className='msub '+(realisedMYR>0?'pos':realisedMYR<0?'neg':'neu');
+}
+
+function renderHoldings(){
+  const tb=document.getElementById('hBody');
+  const filtered=filteredHoldings();
+  // Update summary bar
+  const sumEl=document.getElementById('mktSummary');
+  if(sumEl){
+    if(filtered.length===0){sumEl.textContent='';}
+    else{
+      let tv=0,tc=0;
+      filtered.forEach(h=>{const p=gp(h);tv+=toMYR(h.qty*p,h.currency);tc+=toMYR(h.qty*h.buyPrice+h.fees,h.currency);});
+      const pl=tv-tc,pct2=tc>0?(pl/tc)*100:0;
+      sumEl.innerHTML=`<span>${filtered.length} holding${filtered.length!==1?'s':''}</span> &nbsp;·&nbsp; <span>${fmtMYR(tv)}</span> &nbsp;·&nbsp; <span class="${pl>=0?'pos':'neg'}">${fmtMYR(pl)} (${(pl>=0?'+':'')+pct2.toFixed(2)}%)</span>`;
+    }
+  }
+  if(!filtered.length){
+    tb.innerHTML=activeMarketFilter==='ALL'
+      ?'<tr class="erow"><td colspan="12">No holdings. Click "+ Add" to get started.</td></tr>'
+      :`<tr class="erow"><td colspan="12">No ${activeMarketFilter} holdings yet.</td></tr>`;
+    return;
+  }
+  tb.innerHTML=filtered.map(h=>{
+    const p=gp(h),tc=h.qty*h.buyPrice+h.fees,mv=h.qty*p,pl=mv-tc,plPct=tc>0?(pl/tc)*100:0;
+    const hit=h.target&&p>=h.target,sHit=h.stop&&p<=h.stop;
+    const progW=h.target?Math.min(100,(p/h.target)*100):0;
+    const progC=progW>80?'var(--green)':progW>50?'var(--blue)':'var(--amber)';
+    const tDist=h.target?((h.target-p)/p*100):null;
+    const tt=termType(h.date);
+    return `<tr>
+      <td>
+        <div class="tsym">${h.ticker}
+          <span class="badge bu" style="font-size:9px">${h.type}</span>
+          <span class="badge" style="font-size:9px;${getMktStyle(getHoldingMarket(h))}">${getMktLabel(getHoldingMarket(h))}</span>
+        </div>
+        <div class="tname">${h.name}</div>
+      </td>
+      <td class="hide-m"><span class="platform-tag">${h.platform||'—'}</span></td>
+      <td>${h.qty%1===0?h.qty.toLocaleString():h.qty.toFixed(6).replace(/\.?0+$/, '')}</td>
+      <td class="hide-m"><div style="font-size:12px">${h.date}</div><span class="badge ${tt==='Long-term'?'bb':'ba'}" style="font-size:9px">${tt}</span><div style="font-size:10px;color:var(--text3);margin-top:2px">${holdStr(h.date)}</div></td>
+      <td class="hide-m"><span class="badge ${tt==='Long-term'?'bb':'ba'}" style="font-size:9px">${holdStr(h.date)}</span></td>
+      <td><div>${fmt(h.buyPrice,h.currency)}</div><div style="font-size:10px;color:var(--text3)">+${s(h.currency)}${h.fees.toFixed(2)} fees</div></td>
+      <td class="hide-m">${fmt(tc,h.currency)}</td>
+      <td>
+        <div>${fmt(p,h.currency)} ${h.manualPrice&&!prices[h.ticker.toUpperCase()]?'<span class="badge ba" style="font-size:9px">manual</span>':''}</div>
+        ${!haslivePrice(h) && needsAV(h) ? '<div style="font-size:10px;color:var(--amber)">Edit to set manual price</div>' : ''}
+        ${!haslivePrice(h) && needsFH(h) ? '<div style="font-size:10px;color:var(--amber)">Edit to set manual price</div>' : ''}
+        ${sHit ? '<div style="font-size:10px;color:var(--red)">⚠ Stop</div>' : ''}
+      </td>
+      <td>${fmt(mv,h.currency)}</td>
+      <td><div class="${pl>=0?'pos':'neg'}">${fmt(pl,h.currency)}</div><span class="badge ${pl>=0?'bp':'bn'}">${pct(plPct)}</span></td>
+      <td>${(()=>{
+        const days=daysBetween(h.date,new Date().toISOString().split('T')[0]);
+        if(days<1) return '—';
+        const divTotal=dividends.filter(d=>d.ticker===h.ticker).reduce((a,d)=>a+toMYR(d.total,d.currency),0);
+        const costMYR=toMYR(tc,h.currency);
+        const gainMYR=toMYR(pl,h.currency)+divTotal;
+        const totalReturnPct=costMYR>0?(gainMYR/costMYR)*100:0;
+        const years=days/365;
+        const annPct=years>0?(Math.pow(1+gainMYR/costMYR,1/years)-1)*100:0;
+        return `<div class="${annPct>=0?'pos':'neg'}" style="font-weight:600">${(annPct>=0?'+':'')+annPct.toFixed(1)}% p.a.</div>
+                <div style="font-size:10px;color:var(--text3)">${totalReturnPct.toFixed(1)}% total · ${Math.round(days)}d</div>
+                ${divTotal>0?`<div style="font-size:10px;color:var(--green)">+${fmtMYR(divTotal)} div</div>`:''}`;
+      })()}</td>
+      <td>${h.target?`<div class="prog"><div style="font-size:11px;${hit?'color:var(--green);font-weight:700':''}">${fmt(h.target,h.currency)}</div><div class="prog-bar"><div class="prog-fill" style="width:${progW.toFixed(1)}%;background:${progC}"></div></div><div class="prog-lbl">${hit?'✓ Hit':pct(tDist||0)+' away'}</div></div>`:'<span style="color:var(--text3);font-size:11px">—</span>'}${h.stop?`<div style="font-size:10px;color:var(--text3);margin-top:3px">SL ${fmt(h.stop,h.currency)}</div>`:''}
+      </td>
+      <td><div class="brow"><button class="btn sm" onclick="openSell(${h.id})">Sell</button><button class="btn sm" onclick="openEdit(${h.id})">Edit</button><button class="btn sm d" onclick="removeH(${h.id})">✕</button></div>${h.notes?`<div style="font-size:10px;color:var(--text3);margin-top:3px">${h.notes}</div>`:''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAlerts(){
+  const tb=document.getElementById('aBody');
+  const active=holdings.filter(h=>h.target||h.stop);
+  if(!active.length){tb.innerHTML='<tr class="erow"><td colspan="7">Set a target or stop-loss on any holding to see alerts here.</td></tr>';return;}
+  tb.innerHTML=active.map(h=>{
+    const p=gp(h);
+    const hit=h.target&&p>=h.target,sHit=h.stop&&p<=h.stop;
+    const tDist=h.target?((h.target-p)/p*100):null;
+    const sDist=h.stop?((p-h.stop)/p*100):null;
+    return`<tr>
+      <td><div class="tsym">${h.ticker}</div><div class="tname">${h.name}</div></td>
+      <td>${fmt(p,h.currency)}</td>
+      <td>${h.target?fmt(h.target,h.currency):'—'}</td>
+      <td>${h.stop?fmt(h.stop,h.currency):'—'}</td>
+      <td><div style="font-size:12px">${h.target?(hit?'✓ Target reached':pct(tDist||0)+' to target'):''}${h.stop&&!hit?`<div style="color:var(--red)">${sHit?'⚠ Stop triggered':pct(sDist||0)+' above SL'}</div>`:''}</div></td>
+      <td>${hit?'<span class="badge bp">Target hit</span>':sHit?'<span class="badge bn">Stop hit</span>':'<span class="badge bu">Watching</span>'}</td>
+      <td><button class="btn sm" onclick="openEdit(${h.id})">Edit</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderHistory(){
+  const tb=document.getElementById('histBody');
+  if(!sellHistory.length){tb.innerHTML='<tr class="erow"><td colspan="11">No sell history yet.</td></tr>';return;}
+  tb.innerHTML=[...sellHistory].reverse().map(h=>{
+    const days=daysBetween(h.buyDate,h.sellDate),tt=days>=365?'Long-term':'Short-term';
+    return`<tr>
+      <td><div class="tsym">${h.ticker}</div><div class="tname">${h.name}</div></td>
+      <td class="hide-m"><span class="platform-tag">${h.platform||'—'}</span></td>
+      <td>${h.qty}</td>
+      <td>${fmt(h.buyPrice,h.currency)}</td>
+      <td>${fmt(h.sellPrice,h.currency)}</td>
+      <td class="hide-m">${fmt(h.fees,h.currency)}</td>
+      <td>${fmt(h.proceeds,h.currency)}</td>
+      <td class="${h.pl>=0?'pos':'neg'}">${fmt(h.pl,h.currency)}</td>
+      <td><span class="badge ${h.pl>=0?'bp':'bn'}">${pct(h.pct)}</span></td>
+      <td class="hide-m" style="font-size:11px;color:var(--text2)">${h.sellDate}</td>
+      <td class="hide-m"><span class="badge ${tt==='Long-term'?'bb':'ba'}" style="font-size:9px">${tt}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderNT(){
+  const tb=document.getElementById('ntBody');
+  // Category cards — sum in MYR
+  const catMap={};
+  nonTraded.forEach(n=>{catMap[n.cat]=(catMap[n.cat]||0)+toMYR(n.value||0, n.currency||'MYR');});
+  const cats=document.getElementById('ntCats');
+  if(!Object.keys(catMap).length){cats.innerHTML='';return;}
+  cats.innerHTML=Object.entries(catMap).map(([cat,v])=>{
+    const m=NT_META[cat]||NT_META.other;
+    return`<div class="nt-card" onclick="filterNT('${cat}')">
+      <div class="nt-icon" style="background:${m.color}22">${m.icon}</div>
+      <div class="nt-label">${m.label}</div>
+      <div class="nt-val" style="color:${m.color}">${fmtMYR(v)}</div>
+    </div>`;
+  }).join('');
+
+  if(!nonTraded.length){tb.innerHTML='<tr class="erow"><td colspan="10">No non-traded assets. Click "+ Add non-traded asset".</td></tr>';return;}
+  tb.innerHTML=nonTraded.map(n=>{
+    const m=NT_META[n.cat]||NT_META.other;
+    const cur=n.currency||'MYR';
+    const valueMYR=toMYR(n.value||0, cur);
+    const contribMYR=n.contrib?toMYR(n.contrib, cur):0;
+    const gainOrig=(n.value||0)-(n.contrib||0);
+    const gainMYR=valueMYR-contribMYR;
+    const gPct=contribMYR>0?(gainMYR/contribMYR)*100:null;
+    const isForeign=cur!=='MYR';
+    return`<tr>
+      <td><div class="tsym">${m.icon} ${n.name}</div></td>
+      <td><span class="badge" style="background:${m.color}22;color:${m.color}">${m.label}</span></td>
+      <td style="font-size:12px">${n.institution||'—'}</td>
+      <td>${cur}</td>
+      <td>
+        <div style="font-weight:700">${fmtMYR(valueMYR)}</div>
+        ${isForeign?`<div style="font-size:10px;color:var(--text3)">${fmt(n.value,cur)} ${cur}</div>`:''}
+      </td>
+      <td style="color:var(--text2)">
+        ${n.contrib?`<div>${fmtMYR(contribMYR)}</div>${isForeign?`<div style="font-size:10px;color:var(--text3)">${fmt(n.contrib,cur)} ${cur}</div>`:''}`:'—'}
+      </td>
+      <td>${n.contrib?`<span class="${gainMYR>=0?'pos':'neg'}">${fmtMYR(gainMYR)}</span>${gPct!==null?` <span class="badge ${gainMYR>=0?'bp':'bn'}">${pct(gPct)}</span>`:''}` :'—'}</td>
+      <td style="font-size:11px;color:var(--text3)">${n.lastUpdated||'—'}</td>
+      <td style="font-size:11px;color:var(--text3)">${n.notes||'—'}</td>
+      <td><div class="brow"><button class="btn sm" onclick="openNtEdit(${n.id})">Edit</button><button class="btn sm d" onclick="removeNT(${n.id})">✕</button></div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderOverview(){
+  let tv=0; const tMap={},pMap={};
+  holdings.forEach(h=>{
+    const v=toMYR(h.qty*gp(h),h.currency);
+    tv+=v;tMap[h.ticker]=(tMap[h.ticker]||0)+v;
+    pMap[h.platform||'Unknown']=(pMap[h.platform||'Unknown']||0)+v;
+  });
+  nonTraded.forEach(n=>{
+    const v=toMYR(n.value||0,n.currency||'MYR');
+    tMap[n.name]=(tMap[n.name]||0)+v;
+    pMap[n.institution||'Unknown']=(pMap[n.institution||'Unknown']||0)+v;tv+=v;
+  });
+
+  const makeChart=(el,data,total)=>{
+    const sorted=Object.entries(data).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    el.innerHTML=sorted.map(([k,v],i)=>{
+      const p=total>0?(v/total)*100:0;
+      return`<div class="arow"><div class="alabel"><span>${k}</span><span style="color:var(--text3)">${p.toFixed(1)}%</span></div><div class="abar"><div class="afill" style="width:${p}%;background:${COLORS[i%COLORS.length]}"></div></div></div>`;
+    }).join('');
+  };
+  makeChart(document.getElementById('allocAll'),tMap,tv);
+  makeChart(document.getElementById('allocPlat'),pMap,tv);
+
+  // Market breakdown
+  const mktMap={};
+  holdings.forEach(h=>{
+    const m=getHoldingMarket(h);
+    if(!mktMap[m]) mktMap[m]={value:0,cost:0,count:0};
+    const p=gp(h);
+    mktMap[m].value+=toMYR(h.qty*p,h.currency);
+    mktMap[m].cost+=toMYR(h.qty*h.buyPrice+h.fees,h.currency);
+    mktMap[m].count++;
+  });
+  const mktBd=document.getElementById('mktBreakdown');
+  if(mktBd){
+    const mktEntries=Object.entries(mktMap).sort((a,b)=>b[1].value-a[1].value);
+    mktBd.innerHTML=mktEntries.length?mktEntries.map(([m,d])=>{
+      const pl=d.value-d.cost,pct3=d.cost>0?(pl/d.cost)*100:0;
+      return `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">${getMktLabel(m)}</span>
+          <div><div style="font-size:13px;font-weight:600">${{US:'United States',MY:'Malaysia (Bursa)',SG:'Singapore (SGX)',HK:'Hong Kong',CRYPTO:'Crypto',OTHER:'Other'}[m]||m}</div>
+          <div style="font-size:11px;color:var(--text3)">${d.count} holding${d.count!==1?'s':''}</div></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:14px;font-weight:700">${fmtMYR(d.value)}</div>
+          <div class="${pl>=0?'pos':'neg'}" style="font-size:12px">${fmtMYR(pl)} <span class="badge ${pl>=0?'bp':'bn'}" style="font-size:10px">${(pl>=0?'+':'')+pct3.toFixed(2)}%</span></div>
+        </div>
+      </div>`;
+    }).join(''):'<div style="color:var(--text3);font-size:13px">No holdings</div>';
+  }
+
+  const perf=holdings.map(h=>{const tc=h.qty*h.buyPrice+h.fees,mv=h.qty*gp(h),plPct=tc>0?((mv-tc)/tc)*100:0;return{...h,plPct};}).sort((a,b)=>b.plPct-a.plPct);
+  document.getElementById('perfRows').innerHTML=perf.map(h=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span>${h.ticker} <span style="color:var(--text3);font-size:11px">${h.name}</span></span>
+      <span class="badge ${h.plPct>=0?'bp':'bn'}">${pct(h.plPct)}</span>
+    </div>`).join('')||'<div style="color:var(--text3);font-size:13px">No traded holdings</div>';
+}
+
+function checkAlerts(){
+  const hits=holdings.filter(h=>(h.target&&gp(h)>=h.target)||(h.stop&&gp(h)<=h.stop));
+  const b=document.getElementById('alertBanner');
+  if(hits.length){b.innerHTML='🔔 '+hits.map(h=>{const p=gp(h);if(h.target&&p>=h.target)return`<strong>${h.ticker}</strong> hit target ${fmt(h.target,h.currency)}`;if(h.stop&&p<=h.stop)return`<strong>${h.ticker}</strong> hit stop ${fmt(h.stop,h.currency)}`;}).filter(Boolean).join(' · ');b.style.display='block';}
+  else b.style.display='none';
+}
+
+/* ─── Section / Tab nav ─── */
+window.showSection=function(id,el){
+  ['traded','nontraded','overview'].forEach(s=>{document.getElementById('sec-'+s).style.display='none';});
+  document.querySelectorAll('.snav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).style.display='block';
+  el.classList.add('active');
+  document.getElementById('addBtn').style.display=(id==='traded')?'':'none';
+  document.getElementById('addBtn').onclick=id==='traded'?openAdd:openNtAdd;
+};
+window.showTab=function(id,el){
+  // Deactivate all tabs in this tab bar
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  // Hide all tc elements that share the same prefix (t- or nt-)
+  const prefix=id.split('-')[0]+'-';
+  document.querySelectorAll('.tc').forEach(t=>{
+    if(t.id.startsWith('tc-'+prefix)) t.classList.remove('active');
+  });
+  document.getElementById('tc-'+id).classList.add('active');
+};
+window.filterNT=function(){}; // future filter by category
+
+window.setMktFilter=function(market, el) {
+  activeMarketFilter = market;
+  document.querySelectorAll('.mkt-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderHoldings();
+};
+
+function getHoldingMarket(h) {
+  if (h.type==='crypto') return 'CRYPTO';
+  return detectMarket(h.ticker);
+}
+function getMktLabel(m) {
+  return {US:'🇺🇸',MY:'🇲🇾',SG:'🇸🇬',HK:'🇭🇰',CRYPTO:'₿',OTHER:'🌐'}[m]||'🌐';
+}
+function getMktStyle(m) {
+  const s={US:'background:rgba(74,143,245,.15);color:var(--blue)',MY:'background:rgba(29,184,112,.15);color:var(--green)',SG:'background:rgba(240,160,48,.15);color:var(--amber)',HK:'background:rgba(240,83,74,.15);color:var(--red)',CRYPTO:'background:rgba(155,126,248,.15);color:var(--purple)',OTHER:'background:var(--bg4);color:var(--text2)'};
+  return s[m]||s.OTHER;
+}
+
+function filteredHoldings() {
+  const searchEl=document.getElementById('holdingSearch');
+  const q=(searchEl?.value||'').trim().toLowerCase();
+  let result=activeMarketFilter==='ALL'?holdings:holdings.filter(h=>getHoldingMarket(h)===activeMarketFilter);
+  if(q) result=result.filter(h=>h.ticker.toLowerCase().includes(q)||h.name.toLowerCase().includes(q)||(h.platform||'').toLowerCase().includes(q));
+  return result;
+}
+
+/* ─── Holding CRUD ─── */
+window.openAdd=function(){
+  document.getElementById('modHTitle').textContent='Add holding';
+  document.getElementById('h-id').value='';
+  ['h-ticker','h-name','h-qty','h-buy','h-fees','h-plat','h-target','h-stop','h-notes','h-manual'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('h-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('h-type').value='stock';
+  document.getElementById('h-cur').value='USD';
+  document.getElementById('modH').classList.add('open');
+};
+window.openEdit=function(id){
+  const h=holdings.find(x=>x.id===id);
+  document.getElementById('modHTitle').textContent='Edit holding';
+  document.getElementById('h-id').value=id;
+  document.getElementById('h-ticker').value=h.ticker;
+  document.getElementById('h-name').value=h.name;
+  document.getElementById('h-qty').value=h.qty;
+  document.getElementById('h-buy').value=h.buyPrice;
+  document.getElementById('h-fees').value=h.fees;
+  document.getElementById('h-date').value=h.date;
+  document.getElementById('h-type').value=h.type;
+  document.getElementById('h-cur').value=h.currency;
+  document.getElementById('h-plat').value=h.platform||'';
+  document.getElementById('h-target').value=h.target||'';
+  document.getElementById('h-stop').value=h.stop||'';
+  document.getElementById('h-notes').value=h.notes||'';
+  document.getElementById('h-manual').value=h.manualPrice||'';
+  document.getElementById('modH').classList.add('open');
+};
+window.submitH=function(){
+  const ticker=document.getElementById('h-ticker').value.trim().toUpperCase();
+  const name=document.getElementById('h-name').value.trim();
+  const qty=parseFloat(document.getElementById('h-qty').value);
+  const buyPrice=parseFloat(document.getElementById('h-buy').value);
+  const fees=parseFloat(document.getElementById('h-fees').value)||0;
+  const date=document.getElementById('h-date').value;
+  const type=document.getElementById('h-type').value;
+  const currency=document.getElementById('h-cur').value;
+  const platform=document.getElementById('h-plat').value.trim();
+  const target=parseFloat(document.getElementById('h-target').value)||null;
+  const stop=parseFloat(document.getElementById('h-stop').value)||null;
+  const notes=document.getElementById('h-notes').value.trim();
+  const manualPrice=parseFloat(document.getElementById('h-manual').value)||null;
+  if(!ticker||!name||isNaN(qty)||isNaN(buyPrice)||!date){alert('Fill in required fields.');return;}
+  const eid=document.getElementById('h-id').value;
+  if(eid){
+    const idx=holdings.findIndex(x=>x.id===parseInt(eid));
+    holdings[idx]={...holdings[idx],ticker,name,qty,buyPrice,fees,date,type,currency,platform,target,stop,notes,manualPrice};
+  } else {
+    holdings.push({id:Date.now(),ticker,name,qty,buyPrice,fees,date,type,currency,platform,target,stop,notes,manualPrice});
+    if(fhKey) fetchQ(ticker,type).then(p=>{if(p){prices[ticker]=p;render();}});
+  }
+  closeM('modH'); cloudSave(); render();
+};
+window.removeH=function(id){if(!confirm('Remove holding?'))return;holdings=holdings.filter(x=>x.id!==id);cloudSave();render();};
+
+/* ─── Sell ─── */
+window.openSell=function(id){
+  const h=holdings.find(x=>x.id===id);
+  document.getElementById('s-id').value=id;
+  document.getElementById('sLabel').textContent=h.ticker;
+  document.getElementById('s-qty').value='';
+  document.getElementById('s-price').value=gp(h).toFixed(2);
+  document.getElementById('s-fees').value='';
+  document.getElementById('s-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('sellPrev').style.display='none';
+  document.getElementById('modS').classList.add('open');
+};
+window.sellPrev=function(){
+  const id=parseInt(document.getElementById('s-id').value);
+  const h=holdings.find(x=>x.id===id);
+  const qty=parseFloat(document.getElementById('s-qty').value)||0;
+  const price=parseFloat(document.getElementById('s-price').value)||0;
+  const sfees=parseFloat(document.getElementById('s-fees').value)||0;
+  if(!qty||!price){document.getElementById('sellPrev').style.display='none';return;}
+  const gross=qty*price,costBasis=qty*h.buyPrice+(qty/h.qty)*h.fees,proceeds=gross-sfees,pl=proceeds-costBasis,plPct=(pl/costBasis)*100;
+  document.getElementById('sp1').textContent=fmt(gross,h.currency);
+  document.getElementById('sp2').textContent='-'+fmt(sfees,h.currency);
+  document.getElementById('sp3').textContent='-'+fmt(costBasis,h.currency);
+  const sp4=document.getElementById('sp4');sp4.textContent=fmt(pl,h.currency)+' ('+pct(plPct)+')';sp4.className=pl>=0?'pos':'neg';
+  document.getElementById('sellPrev').style.display='block';
+};
+window.confirmSell=function(){
+  const id=parseInt(document.getElementById('s-id').value);
+  const h=holdings.find(x=>x.id===id);
+  const qty=parseFloat(document.getElementById('s-qty').value);
+  const sellPrice=parseFloat(document.getElementById('s-price').value);
+  const sfees=parseFloat(document.getElementById('s-fees').value)||0;
+  const sellDate=document.getElementById('s-date').value;
+  if(!qty||!sellPrice){alert('Enter qty and price.');return;}
+  if(qty>h.qty+0.0001){alert('Quantity exceeds holding.');return;}
+  const gross=qty*sellPrice,costBasis=qty*h.buyPrice+(qty/h.qty)*h.fees,proceeds=gross-sfees,pl=proceeds-costBasis,plPct=(pl/costBasis)*100;
+  sellHistory.push({ticker:h.ticker,name:h.name,qty,buyPrice:h.buyPrice,sellPrice,fees:sfees,proceeds,pl,pct:plPct,buyDate:h.date,sellDate,currency:h.currency,platform:h.platform});
+  realised+=pl;
+  if(qty>=h.qty-0.0001) holdings=holdings.filter(x=>x.id!==id);
+  else{h.qty-=qty;h.fees-=(qty/(h.qty+qty))*h.fees;}
+  closeM('modS'); cloudSave(); render();
+};
+
+/* ─── Non-traded CRUD ─── */
+window.openNtAdd=function(){
+  document.getElementById('ntTitle').textContent='Add non-traded asset';
+  document.getElementById('nt-id').value='';
+  ['nt-name','nt-inst','nt-val','nt-contrib','nt-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('nt-date').value=new Date().toISOString().split('T')[0];
+  document.getElementById('nt-cat').value='epf';
+  document.getElementById('nt-cur').value='MYR';
+  document.getElementById('modNT').classList.add('open');
+};
+window.openNtEdit=function(id){
+  const n=nonTraded.find(x=>x.id===id);
+  document.getElementById('ntTitle').textContent='Edit asset';
+  document.getElementById('nt-id').value=id;
+  document.getElementById('nt-name').value=n.name;
+  document.getElementById('nt-cat').value=n.cat;
+  document.getElementById('nt-inst').value=n.institution||'';
+  document.getElementById('nt-cur').value=n.currency||'MYR';
+  document.getElementById('nt-val').value=n.value||'';
+  document.getElementById('nt-contrib').value=n.contrib||'';
+  document.getElementById('nt-date').value=n.lastUpdated||'';
+  document.getElementById('nt-notes').value=n.notes||'';
+  document.getElementById('modNT').classList.add('open');
+};
+window.submitNT=function(){
+  const name=document.getElementById('nt-name').value.trim();
+  const cat=document.getElementById('nt-cat').value;
+  const institution=document.getElementById('nt-inst').value.trim();
+  const currency=document.getElementById('nt-cur').value;
+  const value=parseFloat(document.getElementById('nt-val').value);
+  const contrib=parseFloat(document.getElementById('nt-contrib').value)||0;
+  const lastUpdated=document.getElementById('nt-date').value;
+  const notes=document.getElementById('nt-notes').value.trim();
+  if(!name||isNaN(value)){alert('Fill in name and current value.');return;}
+  const eid=document.getElementById('nt-id').value;
+  if(eid){const idx=nonTraded.findIndex(x=>x.id===parseInt(eid));nonTraded[idx]={...nonTraded[idx],name,cat,institution,currency,value,contrib,lastUpdated,notes};}
+  else nonTraded.push({id:Date.now(),name,cat,institution,currency,value,contrib,lastUpdated,notes});
+  closeM('modNT'); cloudSave(); render();
+};
+window.removeNT=function(id){if(!confirm('Remove asset?'))return;nonTraded=nonTraded.filter(x=>x.id!==id);cloudSave();render();};
+
+/* ─── Dividends ─── */
+function renderDividends(){
+  const tb=document.getElementById('divBody');
+  if(!tb) return;
+  const sorted=[...dividends].sort((a,b)=>new Date(b.exDate)-new Date(a.exDate));
+  const totalMYR=dividends.reduce((a,d)=>a+toMYR(d.total,d.currency),0);
+  const thisYear=new Date().getFullYear();
+  const yearMYR=dividends.filter(d=>new Date(d.exDate).getFullYear()===thisYear).reduce((a,d)=>a+toMYR(d.total,d.currency),0);
+
+  // Avg dividend yield across holdings that have received dividends
+  let totalCost=0,totalDivMYR=0;
+  const divByTicker={};
+  dividends.forEach(d=>{divByTicker[d.ticker]=(divByTicker[d.ticker]||0)+toMYR(d.total,d.currency);});
+  holdings.forEach(h=>{
+    if(divByTicker[h.ticker]){
+      totalDivMYR+=divByTicker[h.ticker];
+      totalCost+=toMYR(h.qty*h.buyPrice+h.fees,h.currency);
+    }
+  });
+  const avgYield=totalCost>0?(totalDivMYR/totalCost)*100:0;
+
+  const mdt=document.getElementById('m-div-total'); if(mdt) mdt.textContent=fmtMYR(totalMYR);
+  const mdy=document.getElementById('m-div-year'); if(mdy) mdy.textContent=fmtMYR(yearMYR);
+  const mdyl=document.getElementById('m-div-yield'); if(mdyl) mdyl.textContent=pct(avgYield);
+  const mdys=document.getElementById('m-div-yield-sub'); if(mdys) mdys.textContent='on cost basis';
+  // Top metric card
+  const mds=document.getElementById('m-divs'); if(mds) mds.textContent=fmtMYR(totalMYR);
+  const mdss=document.getElementById('m-divs-sub'); if(mdss) mdss.textContent=dividends.length+' payment'+(dividends.length!==1?'s':'');
+
+  if(!sorted.length){tb.innerHTML='<tr class="erow"><td colspan="10">No dividends recorded yet. Click "+ Record dividend" to log one.</td></tr>';return;}
+  // Build cumulative by ticker
+  const cumByTicker={};
+  dividends.forEach(d=>{
+    if(!cumByTicker[d.ticker]) cumByTicker[d.ticker]={ticker:d.ticker,name:d.name,total:0,totalMYR:0,count:0};
+    cumByTicker[d.ticker].total+=d.total;
+    cumByTicker[d.ticker].totalMYR+=toMYR(d.total,d.currency);
+    cumByTicker[d.ticker].count++;
+  });
+  // Summary rows at top grouped by ticker
+  const summaryRows=Object.values(cumByTicker).sort((a,b)=>b.totalMYR-a.totalMYR).map(c=>{
+    const h=holdings.find(x=>x.ticker===c.ticker);
+    const costMYR=h?toMYR(h.qty*h.buyPrice+h.fees,h.currency):0;
+    const yoc=costMYR>0?(c.totalMYR/costMYR)*100:0;
+    return `<tr style="background:var(--bg3)">
+      <td colspan="5" style="font-size:12px;font-weight:600">${c.ticker} — ${c.name} <span style="font-weight:400;color:var(--text3)">(${c.count} payment${c.count!==1?'s':''})</span></td>
+      <td style="font-weight:700">&nbsp;</td>
+      <td style="font-weight:700" class="pos">${fmtMYR(c.totalMYR)} cumulative</td>
+      <td><span class="badge bp">${pct(yoc)} YOC</span></td>
+      <td colspan="2"></td>
+    </tr>`;
+  }).join('');
+
+  tb.innerHTML=summaryRows+sorted.map(d=>{
+    const h=holdings.find(x=>x.ticker===d.ticker);
+    const costBasis=h?h.qty*h.buyPrice+h.fees:0;
+    const yoc=costBasis>0?(d.total/costBasis)*100:0;
+    return`<tr>
+      <td><div class="tsym">${d.ticker}</div><div class="tname">${d.name||''}</div></td>
+      <td style="font-size:12px">${d.exDate}</td>
+      <td style="font-size:12px;color:var(--text3)">${d.payDate||'—'}</td>
+      <td>${fmt(d.perShare,d.currency)}</td>
+      <td>${d.shares}</td>
+      <td style="font-weight:600">${fmt(d.total,d.currency)}</td>
+      <td class="pos">${fmtMYR(toMYR(d.total,d.currency))}</td>
+      <td><span class="badge bp">${pct(yoc)}</span></td>
+      <td style="font-size:11px;color:var(--text3)">${d.notes||'—'}</td>
+      <td><div class="brow"><button class="btn sm" onclick="openEditDividend(${d.id})">Edit</button><button class="btn sm d" onclick="removeDividend(${d.id})">✕</button></div></td>
+    </tr>`;
+  }).join('');
+}
+
+window.openAddDividend=function(){
+  document.getElementById('divTitle').textContent='Record dividend';
+  document.getElementById('div-id').value='';
+  ['div-exdate','div-paydate','div-per-share','div-shares','div-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('div-exdate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('div-cur').value='MYR';
+  document.getElementById('divPreview').style.display='none';
+  // Populate ticker dropdown from holdings
+  // Group holdings by ticker — sum qty for same ticker
+  const tickerMap={};
+  holdings.forEach(h=>{
+    if(!tickerMap[h.ticker]) tickerMap[h.ticker]={ticker:h.ticker,name:h.name,qty:0,currency:h.currency};
+    tickerMap[h.ticker].qty+=h.qty;
+  });
+  const grouped=Object.values(tickerMap);
+  const sel=document.getElementById('div-ticker');
+  sel.innerHTML='<option value="">— select holding —</option>'+grouped.map(h=>{
+    const qtyStr=h.qty%1===0?h.qty.toLocaleString():h.qty.toFixed(4);
+    return `<option value="${h.ticker}">${h.ticker} — ${h.name} (${qtyStr} shares)</option>`;
+  }).join('');
+  // Auto-fill on ticker change
+  sel.onchange=function(){
+    const ticker=sel.value;
+    const h=tickerMap[ticker];
+    if(h){
+      document.getElementById('div-shares').value=h.qty%1===0?h.qty:h.qty.toFixed(4);
+      document.getElementById('div-cur').value=h.currency||'MYR';
+    } else {
+      document.getElementById('div-shares').value='';
+    }
+    updateDivPreview();
+  };
+  ['div-per-share','div-shares','div-cur'].forEach(id=>document.getElementById(id).addEventListener('input',updateDivPreview));
+  document.getElementById('modDiv').classList.add('open');
+};
+
+window.openEditDividend=function(id){
+  const d=dividends.find(x=>x.id===id);
+  document.getElementById('divTitle').textContent='Edit dividend';
+  document.getElementById('div-id').value=id;
+  const tickerMap={};
+  holdings.forEach(h=>{
+    if(!tickerMap[h.ticker]) tickerMap[h.ticker]={ticker:h.ticker,name:h.name,qty:0,currency:h.currency};
+    tickerMap[h.ticker].qty+=h.qty;
+  });
+  const grouped=Object.values(tickerMap);
+  const sel=document.getElementById('div-ticker');
+  sel.innerHTML='<option value="">— select holding —</option>'+grouped.map(h=>{
+    const qtyStr=h.qty%1===0?h.qty.toLocaleString():h.qty.toFixed(4);
+    return `<option value="${h.ticker}">${h.ticker} — ${h.name} (${qtyStr} shares)</option>`;
+  }).join('');
+  sel.value=d.ticker;
+  document.getElementById('div-exdate').value=d.exDate;
+  document.getElementById('div-paydate').value=d.payDate||'';
+  document.getElementById('div-per-share').value=d.perShare;
+  document.getElementById('div-shares').value=d.shares;
+  document.getElementById('div-cur').value=d.currency;
+  document.getElementById('div-notes').value=d.notes||'';
+  updateDivPreview();
+  document.getElementById('modDiv').classList.add('open');
+};
+
+function updateDivPreview(){
+  const ticker=document.getElementById('div-ticker').value;
+  const perShare=parseFloat(document.getElementById('div-per-share').value)||0;
+  const shares=parseFloat(document.getElementById('div-shares').value)||0;
+  const cur=document.getElementById('div-cur').value;
+  if(!ticker||!perShare||!shares){document.getElementById('divPreview').style.display='none';return;}
+  const total=perShare*shares;
+  const totalMYR=toMYR(total,cur);
+  const h=holdings.find(x=>x.ticker===ticker);
+  const costBasis=h?h.qty*h.buyPrice+h.fees:0;
+  const yoc=costBasis>0?(total/costBasis)*100:0;
+  document.getElementById('dp-total').textContent=fmt(total,cur);
+  document.getElementById('dp-myr').textContent=fmtMYR(totalMYR);
+  const yocEl=document.getElementById('dp-yoc'); yocEl.textContent=pct(yoc); yocEl.className=yoc>=0?'pos':'neg';
+  document.getElementById('divPreview').style.display='block';
+}
+
+window.submitDividend=function(){
+  const ticker=document.getElementById('div-ticker').value;
+  const exDate=document.getElementById('div-exdate').value;
+  const payDate=document.getElementById('div-paydate').value;
+  const perShare=parseFloat(document.getElementById('div-per-share').value);
+  const shares=parseFloat(document.getElementById('div-shares').value);
+  const currency=document.getElementById('div-cur').value;
+  const notes=document.getElementById('div-notes').value.trim();
+  if(!ticker||!exDate||isNaN(perShare)||isNaN(shares)){alert('Fill in all required fields.');return;}
+  const h=holdings.find(x=>x.ticker===ticker);
+  const total=perShare*shares;
+  const eid=document.getElementById('div-id').value;
+  const entry={id:eid?parseInt(eid):Date.now(),ticker,name:h?.name||ticker,exDate,payDate,perShare,shares,total,currency,notes};
+  if(eid) dividends=dividends.map(d=>d.id===entry.id?entry:d);
+  else dividends.push(entry);
+  closeM('modDiv'); cloudSave(); render();
+};
+
+window.removeDividend=function(id){
+  if(!confirm('Remove this dividend record?'))return;
+  dividends=dividends.filter(d=>d.id!==id);
+  cloudSave(); render();
+};
+
+/* ─── Modal utils ─── */
+window.closeM=function(id){document.getElementById(id).classList.remove('open');};
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-bg'))closeM(e.target.id);});
+window.showFBHelp=function(){document.getElementById('fbHelp').style.display='flex';};
+
+/* ─── Boot ─── */
+fhKey=localStorage.getItem('fh_key')||'';
+avKey=localStorage.getItem('av_key')||'';
+if(fhKey){document.getElementById('fhBanner').style.display='none'; document.getElementById('fhKeyInput').value=fhKey;}
+if(avKey){document.getElementById('avBanner').style.display='none'; document.getElementById('avKeyInput').value=avKey;}
+
+const fbCfg=localStorage.getItem('fb_cfg');
+if(fbCfg){
+  try{initFB(JSON.parse(fbCfg));}catch(e){setSyncStatus('err','FB config error');}
+} else {
+  // No Firebase yet — show login screen with setup prompt
+  document.getElementById('loginFbSetup').style.display='block';
+  document.getElementById('loginScreen').classList.remove('show');
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('fbBanner').style.display='flex';
+  setSyncStatus('none','Local only — set up Firebase for sync');
+  document.getElementById('syncDot').style.background='var(--amber)';
+  // Load local data or demo
+  const hasLocal=localLoad();
+  if(!hasLocal){
+    const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().split('T')[0];};
+    holdings=[
+      {id:1,ticker:'AAPL',name:'Apple Inc.',qty:10,buyPrice:172.50,fees:4.99,date:ago(420),type:'stock',currency:'USD',platform:'Interactive Brokers',target:200,stop:155,notes:''},
+      {id:2,ticker:'MSFT',name:'Microsoft Corp.',qty:5,buyPrice:380,fees:4.99,date:ago(200),type:'stock',currency:'USD',platform:'Interactive Brokers',target:430,stop:340,notes:''},
+      {id:3,ticker:'BTC',name:'Bitcoin',qty:0.05,buyPrice:58000,fees:15,date:ago(80),type:'crypto',currency:'USD',platform:'Luno',target:90000,stop:50000,notes:'DCA'},
+      {id:4,ticker:'1155.KL',name:'Maybank',qty:1000,buyPrice:9.10,fees:20,date:ago(600),type:'stock',currency:'MYR',platform:'Rakuten Trade',target:10.50,stop:8.50,notes:''},
+    ];
+    nonTraded=[
+      {id:101,name:'EPF Account 1',cat:'epf',institution:'KWSP',currency:'MYR',value:85000,contrib:72000,lastUpdated:ago(30),notes:'Includes employer contributions'},
+      {id:102,name:'AIA Life Plan',cat:'insurance',institution:'AIA',currency:'MYR',value:28000,contrib:24000,lastUpdated:ago(60),notes:'Endowment, matures 2034'},
+      {id:103,name:'Maybank Fixed Deposit',cat:'savings',institution:'Maybank',currency:'MYR',value:15000,contrib:15000,lastUpdated:ago(7),notes:'3.5% p.a.'},
+    ];
+    dividends=[];
+  prices={AAPL:196.89,MSFT:421.45,BTC:87200,'1155.KL':9.85};
+  }
+  render();
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('active'));
+  const defTab=document.getElementById('tc-t-holdings');
+  if(defTab) defTab.classList.add('active');
+  if(fhKey) refreshPrices();
+}
+
+setInterval(()=>{if(fhKey)refreshPrices();},60000);
+</script>
+</body>
+</html>

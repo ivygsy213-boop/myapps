@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Healthier Me 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f2ed;--surface:#fff;--surface2:#f0ece5;--text:#1a1714;--text2:#6b6460;--text3:#a09893;--accent:#2d6a4f;--accent2:#52b788;--amber:#b5621e;--blue:#1d4e89;--red:#9b2226;--border:rgba(26,23,20,0.1);--radius:16px;--radius-sm:10px}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;padding-bottom:80px}
+h1,h2{font-family:'DM Serif Display',serif;font-weight:400}
+.header{background:var(--text);color:var(--bg);padding:52px 24px 24px;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04)}
+.header-date{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.header-title{font-size:28px;color:#fff;line-height:1.15;margin-bottom:20px}
+.header-title span{color:#52b788;font-style:italic}
+.macro-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.macro-chip{background:rgba(255,255,255,.08);border-radius:var(--radius-sm);padding:10px;text-align:center}
+.macro-chip .val{font-size:20px;font-family:'DM Serif Display',serif;color:#fff;line-height:1}
+.macro-chip .lbl{font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;text-transform:uppercase;letter-spacing:.08em}
+.macro-chip .sub{font-size:10px;color:rgba(255,255,255,.3);margin-top:1px}
+.sync-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;background:var(--surface);border-bottom:1px solid var(--border);font-size:12px}
+.sync-dot{width:7px;height:7px;border-radius:50%;margin-right:6px;display:inline-block;flex-shrink:0}
+.green{background:#52b788}.grey{background:var(--text3)}
+.spinning{background:var(--amber);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.sync-status{display:flex;align-items:center;color:var(--text2)}
+.signout-link{color:var(--text3);font-size:11px;cursor:pointer;text-decoration:underline;border:none;background:none;font-family:'DM Sans',sans-serif}
+.bars-section{padding:20px 24px 0}
+.bar-item{margin-bottom:14px}
+.bar-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:5px}
+.bar-meta strong{color:var(--text);font-weight:500}
+.bar-track{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.nav{display:flex;gap:6px;padding:18px 24px 0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;background:var(--surface);border:1.5px solid var(--border);border-radius:99px;padding:7px 16px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.nav-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+.section{display:none;padding:20px 24px 0}
+.section.active{display:block}
+.card{background:var(--surface);border-radius:var(--radius);padding:16px 18px;margin-bottom:12px;border:1px solid var(--border)}
+.card-label{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:12px;font-weight:500}
+select,input[type=text],input[type=number]{width:100%;background:var(--surface2);border:1.5px solid transparent;border-radius:var(--radius-sm);padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+select:focus,input:focus{border-color:#52b788}
+.form-row{display:flex;gap:8px;margin-bottom:8px}
+.form-row select,.form-row input{flex:1}
+.add-btn{width:100%;background:var(--text);color:#fff;border:none;border-radius:var(--radius-sm);padding:13px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:opacity .15s;margin-top:4px}
+.add-btn:active,.add-btn:disabled{opacity:.7}
+.add-btn.sec{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6460' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.log-item{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.log-item:last-child{border-bottom:none}
+.log-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.log-name{font-size:14px;font-weight:500;margin-bottom:2px}
+.log-meta{font-size:12px;color:var(--text2)}
+.log-cal{margin-left:auto;font-size:13px;font-weight:500;flex-shrink:0}
+.del-x{background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1;padding:0 0 0 6px;flex-shrink:0}
+.mbadge{display:inline-block;font-size:9px;text-transform:uppercase;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.mb-b{background:#e3f0fa;color:#1d4e89}.mb-s{background:#fdecd8;color:#b5621e}.mb-l{background:#d8f0e7;color:#2d6a4f}.mb-d{background:#ede8f8;color:#4c3a8a}
+.suggest-item{background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:8px}
+.suggest-title{font-size:14px;font-weight:500;margin-bottom:3px}
+.suggest-body{font-size:13px;color:var(--text2);line-height:1.5}
+.ai-input-row{display:flex;gap:8px;margin-bottom:10px}
+.ai-input-row input{flex:1}
+.ask-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:11px 16px;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;white-space:nowrap}
+.ai-response{background:var(--surface2);border-radius:var(--radius-sm);padding:14px;font-size:13px;color:var(--text2);line-height:1.65;min-height:52px}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:100px;margin-bottom:8px}
+.week-col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.week-bar-wrap{width:100%;background:var(--surface2);border-radius:4px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.week-bar-fill{width:100%;border-radius:4px;transition:height .5s}
+.week-day-lbl{font-size:10px;color:var(--text3)}
+.week-today-lbl{font-weight:500;color:var(--text)}
+.wsr{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid var(--border);color:var(--text2)}
+.wsr:last-child{border-bottom:none}
+.wsr strong{color:var(--text);font-weight:500}
+.empty-state{text-align:center;padding:28px 0;color:var(--text3);font-size:13px;line-height:1.6}
+.setup{padding:60px 28px 40px;text-align:center}
+.setup h2{font-size:30px;margin-bottom:10px}
+.setup p{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:28px}
+.google-btn{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--border);border-radius:99px;padding:13px 26px;font-size:15px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;color:var(--text);transition:background .15s}
+.google-btn:hover{background:var(--surface2)}
+.info-box{background:#d8f0e7;border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:#2d6a4f;line-height:1.5;margin-bottom:24px;text-align:left}
+.setup-note{font-size:12px;color:var(--text3);margin-top:16px;line-height:1.5}
+.steps{text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:24px}
+.steps h3{font-size:13px;font-weight:500;margin-bottom:10px;color:var(--text)}
+.step{font-size:13px;color:var(--text2);padding:4px 0;display:flex;gap:10px;line-height:1.5}
+.step-num{flex-shrink:0;width:18px;height:18px;background:var(--text);color:#fff;border-radius:50%;font-size:10px;font-weight:500;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.save-id-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:11px;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;margin-top:8px}
+.sw{position:relative;margin-bottom:8px}
+.sw input{padding-left:36px}
+.si{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none;font-size:14px}
+.food-results{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;max-height:200px;overflow-y:auto;display:none}
+.fri{padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13px}
+.fri:last-child{border-bottom:none}
+.fri:active{background:var(--surface2)}
+.fri-name{font-weight:500;color:var(--text)}
+.fri-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.pbox{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 14px;margin-bottom:8px;font-size:13px;display:none}
+.pbox-n{font-weight:500;color:var(--text);margin-bottom:2px}
+.pbox-m{color:var(--text2)}
+.sid-row{display:flex;gap:8px;margin-top:10px}
+.sid-row input{flex:1;font-size:12px}
+.sid-save{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:0 14px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div id="setup-screen" style="display:none">
+  <div class="setup">
+    <div style="font-size:52px;margin-bottom:16px">&#127807;</div>
+    <h2>Healthier Me <em>2026</em></h2>
+    <p>Sign in with Google to sync your food log to a private Google Sheet in your Drive.</p>
+    <div id="step1">
+      <div class="info-box">Your data saves to <strong>&#34;Healthier Me 2026 Log&#34;</strong> in your Google Drive. Only you can see it.</div>
+      <div class="steps">
+        <h3>One-time setup</h3>
+        <div class="step"><div class="step-num">1</div><div>Go to <strong>console.cloud.google.com</strong> and create a project</div></div>
+        <div class="step"><div class="step-num">2</div><div>Enable <strong>Google Sheets API</strong> and <strong>Google Drive API</strong></div></div>
+        <div class="step"><div class="step-num">3</div><div>Create an <strong>OAuth 2.0 Client ID</strong> (Web application)</div></div>
+        <div class="step"><div class="step-num">4</div><div>Add your Netlify URL to Authorised JavaScript origins</div></div>
+        <div class="step"><div class="step-num">5</div><div>Paste your Client ID below</div></div>
+        <div style="margin-top:12px">
+          <input type="text" id="cid-in" placeholder="Paste your Google OAuth Client ID...">
+          <button class="save-id-btn" onclick="saveClientId()">Save &amp; Continue</button>
+        </div>
+      </div>
+      <p class="setup-note">Already set up? <button style="background:none;border:none;cursor:pointer;color:var(--accent);font-size:12px;font-family:'DM Sans',sans-serif;text-decoration:underline" onclick="tryExisting()">Go to sign in</button></p>
+    </div>
+    <div id="step2" style="display:none">
+      <div class="info-box">
+        If you already created your Google Sheet manually, paste the Sheet ID here. Otherwise leave blank and the app will create it.
+        <div class="sid-row">
+          <input type="text" id="sid-in" placeholder="Sheet ID (optional)">
+          <button class="sid-save" onclick="saveSheetId()">Save</button>
+        </div>
+      </div>
+      <button class="google-btn" onclick="signIn()">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/><path d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.548 0 9s.348 2.825.957 4.039l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
+        Continue with Google
+      </button>
+      <p class="setup-note">Only Sheets and Drive access requested.</p>
+    </div>
+  </div>
+</div>
+
+<div id="main-app" style="display:none">
+  <div class="header">
+    <div class="header-date" id="hdr-date"></div>
+    <h1 class="header-title">Healthier Me<br><span>2026</span></h1>
+    <div class="macro-row">
+      <div class="macro-chip"><div class="val" id="h-cal">0</div><div class="lbl">kcal eaten</div><div class="sub">of 1600</div></div>
+      <div class="macro-chip"><div class="val" id="h-prot">0g</div><div class="lbl">protein</div><div class="sub">of 120g</div></div>
+      <div class="macro-chip"><div class="val" id="h-left">1600</div><div class="lbl">kcal left</div><div class="sub">today</div></div>
+    </div>
+  </div>
+  <div class="sync-bar">
+    <div class="sync-status"><span class="sync-dot grey" id="sync-dot"></span><span id="sync-label">Connecting...</span></div>
+    <button class="signout-link" onclick="signOut()">Sign out</button>
+  </div>
+  <div class="bars-section">
+    <div class="bar-item"><div class="bar-meta"><span>Calories</span><strong id="b-cal-txt">0 / 1600 kcal</strong></div><div class="bar-track"><div class="bar-fill" id="b-cal" style="width:0%;background:#1d4e89"></div></div></div>
+    <div class="bar-item"><div class="bar-meta"><span>Protein</span><strong id="b-prot-txt">0 / 120g</strong></div><div class="bar-track"><div class="bar-fill" id="b-prot" style="width:0%;background:#2d6a4f"></div></div></div>
+    <div class="bar-item"><div class="bar-meta"><span>Carbs</span><strong id="b-carb-txt">0 / 150g</strong></div><div class="bar-track"><div class="bar-fill" id="b-carb" style="width:0%;background:#b5621e"></div></div></div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showSection('log',this)">Log meal</button>
+    <button class="nav-btn" onclick="showSection('today',this)">Today</button>
+    <button class="nav-btn" onclick="showSection('suggest',this)">Suggestions</button>
+    <button class="nav-btn" onclick="showSection('week',this)">This week</button>
+  </div>
+
+  <div id="sec-log" class="section active">
+    <div class="card">
+      <div class="card-label">Add food</div>
+      <div class="form-row">
+        <select id="meal-type"><option value="breakfast">Breakfast</option><option value="snack">Snack</option><option value="lunch" selected>Lunch</option><option value="dinner">Dinner</option></select>
+        <input type="number" id="food-qty" placeholder="g / ml" min="1" value="100" style="max-width:86px;flex:0 0 86px" oninput="updatePreview()">
+      </div>
+      <div class="sw"><span class="si">&#9901;</span><input type="text" id="food-search" placeholder="Search food (e.g. oat bran, salmon, nasi lemak...)" oninput="searchFood()" autocomplete="off"></div>
+      <div class="food-results" id="food-results"></div>
+      <div class="pbox" id="pbox"><div class="pbox-n" id="pbox-n"></div><div class="pbox-m" id="pbox-m"></div></div>
+      <button class="add-btn" id="add-btn" onclick="addFood()">+ Add to log</button>
+    </div>
+  </div>
+
+  <div id="sec-today" class="section">
+    <div class="card"><div class="card-label">Today's food log</div><div id="food-log-list"><div class="empty-state">Nothing logged yet.</div></div></div>
+    <button class="add-btn sec" onclick="clearLog()" style="margin-bottom:12px">Clear today's log</button>
+  </div>
+
+  <div id="sec-suggest" class="section">
+    <div class="card"><div class="card-label">What to eat next</div><div id="suggest-box"><div class="empty-state">Log some meals first.</div></div></div>
+    <div class="card">
+      <div class="card-label">Ask your nutrition coach</div>
+      <div class="ai-input-row"><input type="text" id="ai-q" placeholder="e.g. what should I eat for dinner?"><button class="ask-btn" onclick="askAI()">Ask</button></div>
+      <div class="ai-response" id="ai-answer">Your personalised suggestion will appear here.</div>
+    </div>
+  </div>
+
+  <div id="sec-week" class="section">
+    <div class="card"><div class="card-label">Calorie intake this week</div><div class="week-grid" id="week-grid"></div><div id="week-sum"></div></div>
+  </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+var T={cal:1600,prot:120,carb:150};
+var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var MB={breakfast:'mb-b',snack:'mb-s',lunch:'mb-l',dinner:'mb-d'};
+var DOTS={breakfast:'#1d4e89',snack:'#b5621e',lunch:'#2d6a4f',dinner:'#4c3a8a'};
+var FOODS=[
+  ['Farmhouse Fresh Milk',66,3.2,4.8,3.8],
+  ['Oat bran dry',246,17.3,66.2,7.0],
+  ['Chicken breast grilled',165,31,0,3.6],
+  ['Salmon fillet',208,20,0,13],
+  ['Egg whole',143,13,1,10],
+  ['Firm tofu',76,8,2,4],
+  ['Silken tofu',35,3.5,1.4,2],
+  ['Canned tuna in water',109,24,0,1],
+  ['Greek yogurt low fat',59,10,3.6,0.4],
+  ['Edamame shelled',121,11,9,5],
+  ['Tempeh',193,19,9,11],
+  ['Sardine in water',132,22,0,5],
+  ['Prawns steamed',99,21,0,1.1],
+  ['Brown rice cooked',123,2.6,26,1],
+  ['White rice cooked',130,2.7,28,0.3],
+  ['Rolled oats dry',389,17,66,7],
+  ['Rice noodles cooked',109,2,25,0.2],
+  ['Egg noodles cooked',138,4.5,25,2],
+  ['Wholemeal bread 1 slice',80,3.5,15,1],
+  ['Sweet potato steamed',86,1.6,20,0.1],
+  ['Banana',89,1.1,23,0.3],
+  ['Bak choy (per 100g)',13,1.5,2.2,0.2],
+  ['Choy sum (per 100g)',23,2.2,2.8,0.3],
+  ['Broccoli (per 100g)',34,2.8,7,0.4],
+  ['Spinach (per 100g)',23,2.9,3.6,0.4],
+  ['Carrot (per 100g)',41,0.9,10,0.2],
+  ['Cabbage (per 100g)',25,1.3,6,0.1],
+  ['Cucumber (per 100g)',16,0.7,3.6,0.1],
+  ['Kangkung (per 100g)',19,2.6,3.1,0.3],
+  ['Bitter gourd (per 100g)',17,1,3.7,0.2],
+  ['Long bean (per 100g)',47,2.6,8,0.4],
+  ['Bean sprouts taugeh (per 100g)',30,3.0,5.9,0.2],
+  ['Ladies finger okra (per 100g)',31,2,7,0.2],
+  ['Eggplant brinjal (per 100g)',25,1,5.9,0.2],
+  ['Tomato (per 100g)',18,0.9,3.9,0.2],
+  ['Capsicum (per 100g)',31,1,6,0.3],
+  ['Mushroom button (per 100g)',22,3.1,3.3,0.3],
+  ['Mushroom shiitake (per 100g)',34,2.2,6.8,0.5],
+  ['Pumpkin (per 100g)',26,1,6.5,0.1],
+  ['Sweet corn (per 100g)',86,3.2,19,1.2],
+  ['French beans (per 100g)',31,1.8,7,0.1],
+  ['Watercress (per 100g)',11,2.3,1.3,0.1],
+  ['Mixed berries',57,0.7,14,0.3],
+  ['Papaya',43,0.5,11,0.3],
+  ['Watermelon',30,0.6,7.5,0.2],
+  ['Apple',52,0.3,14,0.2],
+  ['Low fat milk',42,3.4,5,1],
+  ['Nasi lemak biasa 1 pack',400,10,55,16],
+  ['Char kway teow 1 plate',510,24,60,21],
+  ['Wonton mee dry 1 plate',409,18,58,12],
+  ['Wonton mee soup 1 bowl',217,12,30,5],
+  ['Prawn mee soup 1 bowl',293,18,38,7],
+  ['Mee goreng mamak 1 plate',660,22,88,22],
+  ['Bak kut teh 1 bowl',324,28,8,18],
+  ['Chicken rice 1 plate',620,32,70,20],
+  ['Roti canai kosong',301,7,43,12],
+  ['Teh tarik with sugar',83,2,13,2.5],
+  ['Kopi O kosong black coffee no sugar',10,0.2,2,0],
+  ['Coffee black americano no sugar',5,0.3,0.5,0],
+  ['Coffee with Farmhouse milk no sugar',45,1.8,2.5,2],
+  ['Coffee latte with full cream milk',90,3.5,7,4.5],
+  ['Nescafe 3-in-1 1 sachet',108,1.5,19,3],
+  ['Flat white coffee',110,5.5,8,6],
+  ['Latte coffee with milk',120,6,10,5],
+  ['Caramel latte coffee',220,6,34,5],
+  ['Black coffee no sugar',5,0.3,0.5,0],
+  ['Kopi with condensed milk',90,1.5,16,2],
+  ['Kopi C evaporated milk no sugar',40,1.5,4,2],
+  ['Teh O kosong black tea no sugar',5,0,1,0],
+  ['Teh C evaporated milk no sugar',35,1.5,4,1.5],
+  ['Hokkien mee 1 plate',600,20,78,22],
+  ['Laksa 1 bowl',436,18,55,16],
+  ['Fish ball noodle soup',320,18,42,8],
+  ['Bubur ayam 1 bowl',177,12,28,2],
+  ['Sambal 1 tbsp',30,0.5,4,1.5],
+  ['Pisang goreng 1 pc',117,1.2,18,5],
+  ['Tahu goreng 1 pc',120,7,6,8],
+  ['Satay chicken 1 stick',37,4,2,1.5],
+  ['Coconut water 250ml',55,0,14,0],
+  ['Popcorn plain air popped (per 100g)',387,13,78,4.5],
+  ['Popcorn salted butter (per 100g)',535,8,57,32],
+  ['Popcorn caramel (per 100g)',429,4,83,9],
+  ['Green tea no sugar (per 250ml)',3,0.5,0.5,0],
+  ['Matcha latte with milk (per cup)',140,5,15,6],
+  ['Matcha plain no sugar (per cup)',10,1,1.5,0],
+  ['Orange juice fresh (per 100ml)',45,0.7,10,0.2],
+  ['Apple juice (per 100ml)',46,0.1,11,0.1],
+  ['Watermelon juice no sugar (per 100ml)',30,0.6,7.5,0.2],
+  ['Beetroot juice (per 100ml)',43,1.6,10,0.1],
+  ['Mixed vegetable juice (per 100ml)',30,1,6.5,0.2],
+  ['Avocado (per 100g)',160,2,9,15],
+  ['Avocado half 1 pc approx 80g',128,1.6,7.2,12]
+];
+var sel=null,token=null,log=[],weekCache={};
+var sheetId='17kV3MUFrUXVcZipyOK9Gv22Vv5DYMCkzW4EMknT7N2Y';
+var clientId=localStorage.getItem('hm26_cid')||null;
+function todayKey(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function timeStr(){return new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}
+function searchFood(){
+  var q=document.getElementById('food-search').value.trim().toLowerCase();
+  var box=document.getElementById('food-results');
+  if(!q){box.style.display='none';sel=null;document.getElementById('pbox').style.display='none';return}
+  var m=FOODS.filter(function(f){return f[0].toLowerCase().indexOf(q)>=0}).slice(0,10);
+  if(!m.length){box.style.display='none';return}
+  box.style.display='block';
+  box.innerHTML=m.map(function(f){return '<div class="fri" onclick="selectFood('+FOODS.indexOf(f)+')"><div class="fri-name">'+f[0]+'</div><div class="fri-meta">'+f[1]+' kcal &middot; '+f[2]+'g protein &middot; '+f[3]+'g carbs (per 100g)</div></div>'}).join('');
+}
+function selectFood(idx){
+  sel=FOODS[idx];
+  document.getElementById('food-search').value=sel[0];
+  document.getElementById('food-results').style.display='none';
+  updatePreview();
+}
+function updatePreview(){
+  if(!sel){document.getElementById('pbox').style.display='none';return}
+  var qty=parseFloat(document.getElementById('food-qty').value)||100,sc=qty/100;
+  var cal=Math.round(sel[1]*sc),prot=Math.round(sel[2]*sc*10)/10,carb=Math.round(sel[3]*sc*10)/10,fat=Math.round(sel[4]*sc*10)/10;
+  document.getElementById('pbox').style.display='block';
+  document.getElementById('pbox-n').textContent=sel[0]+' · '+qty+'g';
+  document.getElementById('pbox-m').textContent=cal+' kcal · '+prot+'g protein · '+carb+'g carbs · '+fat+'g fat';
+}
+document.addEventListener('click',function(e){if(!e.target.closest('.sw')&&!e.target.closest('.food-results'))document.getElementById('food-results').style.display='none'});
+function saveClientId(){
+  var v=document.getElementById('cid-in').value.trim();
+  if(!v||v.indexOf('.apps.googleusercontent.com')<0){alert('Please paste a valid Google OAuth Client ID.');return}
+  clientId=v;localStorage.setItem('hm26_cid',clientId);
+  document.getElementById('step1').style.display='none';document.getElementById('step2').style.display='block';
+}
+function saveSheetId(){
+  var v=document.getElementById('sid-in').value.trim();
+  if(v){sheetId=v;localStorage.setItem('hm26_sid',sheetId);alert('Sheet ID saved!')}
+}
+function tryExisting(){
+  if(!clientId){alert('No saved Client ID found.');return}
+  document.getElementById('step1').style.display='none';document.getElementById('step2').style.display='block';
+}
+var tokenClient=null,tokenExpiry=0;
+function signIn(){
+  if(!clientId)return;
+  try{
+    tokenClient=google.accounts.oauth2.initTokenClient({
+      client_id:clientId,
+      scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file',
+      callback:function(r){
+        if(r.error){alert('Sign-in failed: '+r.error);return}
+        token=r.access_token;
+        tokenExpiry=Date.now()+(55*60*1000);
+        sessionStorage.setItem('hm26_tok',token);
+        sessionStorage.setItem('hm26_exp',String(tokenExpiry));
+        showApp();ensureSheet().then(function(){loadFromSheet()});
+      }
+    });
+    tokenClient.requestAccessToken();
+  }catch(e){alert('Google sign-in error. Check your Client ID and Netlify URL.')}
+}
+function refreshToken(){
+  return new Promise(function(resolve,reject){
+    if(!tokenClient){reject(new Error('no client'));return}
+    setSS('sync','Refreshing session...');
+    var prev=tokenClient.callback;
+    tokenClient.callback=function(r){
+      tokenClient.callback=prev;
+      if(r.error){reject(new Error(r.error));return}
+      token=r.access_token;
+      tokenExpiry=Date.now()+(55*60*1000);
+      sessionStorage.setItem('hm26_tok',token);
+      sessionStorage.setItem('hm26_exp',String(tokenExpiry));
+      resolve();
+    };
+    tokenClient.requestAccessToken({prompt:''});
+  });
+}
+function signOut(){
+  token=null;log=[];sessionStorage.removeItem('hm26_tok');
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('setup-screen').style.display='block';
+  document.getElementById('step1').style.display=clientId?'none':'block';
+  document.getElementById('step2').style.display=clientId?'block':'none';
+}
+function showApp(){
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  document.getElementById('hdr-date').textContent=new Date().toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long'});
+  renderAll();
+}
+function setSS(state,msg){
+  document.getElementById('sync-dot').className='sync-dot '+(state==='ok'?'green':state==='sync'?'spinning':'grey');
+  document.getElementById('sync-label').textContent=msg;
+}
+async function api(base,method,path,body){
+  if(Date.now()>tokenExpiry&&tokenClient){
+    try{await refreshToken()}catch(e){setSS('err','Session expired — please sign in again');signOut();throw e}
+  }
+  var r=await fetch(base+path,{method:method,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){
+    try{await refreshToken()}catch(e){setSS('err','Session expired — please sign in again');signOut();throw e}
+    r=await fetch(base+path,{method:method,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  }
+  if(!r.ok)throw new Error(r.statusText);
+  return r.json();
+}
+function sheets(m,p,b){return api('https://sheets.googleapis.com/v4/spreadsheets',m,p,b)}
+function drive(m,p,b){return api('https://www.googleapis.com/drive/v3',m,p,b)}
+async function ensureSheet(){
+  setSS('sync','Connecting to your sheet...');
+  try{
+    var HEADERS=['Date','Meal','Food','Qty(g)','Calories','Protein(g)','Carbs(g)','Fat(g)','Estimated'];
+    var check=await sheets('GET','/'+sheetId+'/values/FoodLog!A1:I1');
+    var existing=(check.values&&check.values[0])||[];
+    if(existing.length<9){
+      await sheets('PUT','/'+sheetId+'/values/FoodLog!A1:I1?valueInputOption=RAW',{values:[HEADERS]});
+    }
+    setSS('ok','Connected to your sheet');
+  }catch(e){setSS('err','Connection failed — check Sheets API is enabled');console.error(e)}
+}
+async function loadFromSheet(){
+  if(!sheetId)return;setSS('sync','Loading...');
+  try{
+    var data=await sheets('GET','/'+sheetId+'/values/FoodLog!A2:I2000');
+    var rows=data.values||[],today=todayKey();
+    log=rows.filter(function(r){return r[0]===today}).map(function(r){return{date:r[0],meal:r[1],name:r[2],qty:parseFloat(r[3])||0,cal:parseInt(r[4])||0,prot:parseFloat(r[5])||0,carb:parseFloat(r[6])||0,fat:parseFloat(r[7])||0,est:r[8]==='true'}});
+    weekCache={};
+    rows.forEach(function(r){if(!r[0])return;if(!weekCache[r[0]])weekCache[r[0]]={cal:0,prot:0};weekCache[r[0]].cal+=parseInt(r[4])||0;weekCache[r[0]].prot+=parseFloat(r[5])||0});
+    renderAll();setSS('ok','Synced · '+timeStr());
+  }catch(e){setSS('err','Could not load data — check Sheets API is enabled');console.error(e)}
+}
+async function appendRow(e){
+  if(!sheetId)return;setSS('sync','Saving...');
+  try{await sheets('POST','/'+sheetId+'/values/FoodLog!A1:I1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',{values:[[e.date,e.meal,e.name,e.qty,e.cal,e.prot,e.carb,e.fat,e.est]]});setSS('ok','Saved · '+timeStr())}
+  catch(e){setSS('err','Save failed — check Sheets API is enabled');console.error(e)}
+}
+async function deleteRows(entries){
+  if(!sheetId||!entries.length)return;setSS('sync','Deleting...');
+  try{
+    var data=await sheets('GET','/'+sheetId+'/values/FoodLog!A2:C2000');
+    var rows=data.values||[];
+    var meta=await sheets('GET','/'+sheetId+'?fields=sheets.properties');
+    var gid=meta.sheets[0].properties.sheetId;
+    var td=[];
+    entries.forEach(function(en){for(var i=0;i<rows.length;i++){if(rows[i][0]===en.date&&rows[i][1]===en.meal&&rows[i][2]===en.name){td.push(i+1);rows[i][2]='__x__';break}}});
+    td.sort(function(a,b){return b-a});
+    if(td.length>0)await sheets('POST','/'+sheetId+':batchUpdate',{requests:td.map(function(idx){return{deleteDimension:{range:{sheetId:gid,dimension:'ROWS',startIndex:idx,endIndex:idx+1}}}})});
+    setSS('ok','Synced · '+timeStr());
+  }catch(e){setSS('err','Delete failed')}
+}
+function showSection(id,btn){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active')});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('sec-'+id).classList.add('active');btn.classList.add('active');
+  if(id==='suggest')renderSuggestions();
+  if(id==='week')renderWeek();
+}
+async function addFood(){
+  var qty=parseFloat(document.getElementById('food-qty').value)||100;
+  var meal=document.getElementById('meal-type').value;
+  var sv=document.getElementById('food-search').value.trim();
+  var e;
+  if(sel){
+    var sc=qty/100;
+    e={date:todayKey(),name:sel[0],meal:meal,qty:Math.round(qty),cal:Math.round(sel[1]*sc),prot:Math.round(sel[2]*sc*10)/10,carb:Math.round(sel[3]*sc*10)/10,fat:Math.round(sel[4]*sc*10)/10,est:false};
+  }else if(sv){
+    var sc=qty/100;
+    e={date:todayKey(),name:sv,meal:meal,qty:Math.round(qty),cal:Math.round(150*sc),prot:Math.round(15*sc*10)/10,carb:Math.round(20*sc*10)/10,fat:Math.round(5*sc*10)/10,est:true};
+  }else return;
+  log.push(e);
+  if(!weekCache[todayKey()])weekCache[todayKey()]={cal:0,prot:0};
+  weekCache[todayKey()].cal+=e.cal;weekCache[todayKey()].prot+=e.prot;
+  sel=null;document.getElementById('food-search').value='';document.getElementById('food-qty').value='100';document.getElementById('pbox').style.display='none';
+  renderAll();
+  var btn=document.getElementById('add-btn');btn.textContent='✓ Added!';btn.disabled=true;
+  await appendRow(e);
+  setTimeout(function(){btn.textContent='+ Add to log';btn.disabled=false},1200);
+}
+async function removeFood(i){
+  var e=log[i];log.splice(i,1);
+  if(weekCache[e.date]){weekCache[e.date].cal=Math.max(0,weekCache[e.date].cal-e.cal);weekCache[e.date].prot=Math.max(0,weekCache[e.date].prot-e.prot)}
+  renderAll();await deleteRows([e]);
+}
+async function clearLog(){
+  if(!confirm("Clear today's log?"))return;
+  var old=log.slice();log=[];
+  if(weekCache[todayKey()])weekCache[todayKey()]={cal:0,prot:0};
+  renderAll();await deleteRows(old);
+}
+function renderAll(){
+  var totCal=log.reduce(function(s,e){return s+e.cal},0);
+  var totProt=Math.round(log.reduce(function(s,e){return s+e.prot},0)*10)/10;
+  var totCarb=Math.round(log.reduce(function(s,e){return s+e.carb},0)*10)/10;
+  var calLeft=Math.max(0,T.cal-totCal);
+  document.getElementById('h-cal').textContent=totCal;
+  document.getElementById('h-prot').textContent=totProt+'g';
+  document.getElementById('h-left').textContent=calLeft;
+  var cp=Math.min(100,Math.round(totCal/T.cal*100));
+  document.getElementById('b-cal').style.width=cp+'%';
+  document.getElementById('b-cal').style.background=cp>98?'#9b2226':'#1d4e89';
+  document.getElementById('b-prot').style.width=Math.min(100,Math.round(totProt/T.prot*100))+'%';
+  document.getElementById('b-carb').style.width=Math.min(100,Math.round(totCarb/T.carb*100))+'%';
+  document.getElementById('b-cal-txt').textContent=totCal+' / 1600 kcal';
+  document.getElementById('b-prot-txt').textContent=totProt+' / 120g';
+  document.getElementById('b-carb-txt').textContent=totCarb+' / 150g';
+  var list=document.getElementById('food-log-list');
+  list.innerHTML=log.length===0?'<div class="empty-state">Nothing logged yet.<br>Head to Log meal to add food.</div>':
+    log.map(function(e,i){return '<div class="log-item"><div class="log-dot" style="background:'+DOTS[e.meal]+'"></div><div style="flex:1;min-width:0"><div class="log-name">'+e.name+'<span class="mbadge '+MB[e.meal]+'">'+e.meal+'</span>'+(e.est?'<span style="font-size:10px;color:var(--text3);margin-left:4px">~est</span>':'')+'</div><div class="log-meta">'+e.qty+'g · '+e.prot+'g protein · '+e.carb+'g carbs</div></div><div class="log-cal">'+e.cal+'</div><button class="del-x" onclick="removeFood('+i+')">×</button></div>'}).join('');
+}
+function renderSuggestions(){
+  var totCal=log.reduce(function(s,e){return s+e.cal},0),totProt=log.reduce(function(s,e){return s+e.prot},0);
+  var calLeft=T.cal-totCal,protLeft=Math.round(T.prot-totProt);
+  var meals=log.map(function(e){return e.meal});
+  var box=document.getElementById('suggest-box');
+  if(!log.length){box.innerHTML='<div class="empty-state">Log some meals first.</div>';return}
+  var items=[];
+  if(meals.indexOf('breakfast')<0)items.push({t:'Start with breakfast',b:'Oat bran 35g with Farmhouse milk 200ml + 2 eggs → ~28g protein, ~390 kcal.'});
+  if(meals.indexOf('lunch')<0&&calLeft>350)items.push({t:'Lunch — protein bowl',b:'Chicken breast 130g + brown rice + bak choy → ~38g protein, ~430 kcal. Add cili padi!'});
+  if(meals.indexOf('snack')<0&&calLeft>150&&protLeft>12)items.push({t:'Protein snack',b:'Greek yogurt 150g + berries → ~15g protein, ~105 kcal.'});
+  if(meals.indexOf('dinner')<0&&calLeft>200)items.push({t:'Dinner — keep it lean',b:'Salmon 140g + steamed kangkung + soup → ~40g protein. '+Math.round(calLeft)+' kcal remaining.'});
+  if(calLeft<=0)items.push({t:'At your calorie limit',b:'Great! Kopi O kosong, plain water, or coconut water only for the rest of the day.'});
+  if(!items.length)items.push({t:"You're on track",b:Math.round(calLeft)+' kcal and '+protLeft+'g protein remaining.'});
+  box.innerHTML=items.map(function(s){return '<div class="suggest-item"><div class="suggest-title">'+s.t+'</div><div class="suggest-body">'+s.b+'</div></div>'}).join('');
+}
+function renderWeek(){
+  var todayDow=new Date().getDay(),tIdx=todayDow===0?6:todayDow-1;
+  var cols='',totCal=0,days=0;
+  for(var i=0;i<7;i++){
+    var d=new Date();d.setDate(d.getDate()-(tIdx-i));
+    var key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    var cal=weekCache[key]?weekCache[key].cal:0;
+    if(cal>0){totCal+=cal;days++}
+    var pct=cal>0?Math.min(100,Math.round(cal/T.cal*100)):0;
+    var color=cal>T.cal?'#9b2226':cal>0?'#2d6a4f':'#e8e4dd';
+    cols+='<div class="week-col"><div style="font-size:9px;color:var(--text3);text-align:center">'+(cal>0?cal:'')+'</div><div class="week-bar-wrap"><div class="week-bar-fill" style="height:'+pct+'%;background:'+color+'"></div></div><div class="week-day-lbl '+(i===tIdx?'week-today-lbl':'')+'">'+DAYS[i]+'</div></div>';
+  }
+  document.getElementById('week-grid').innerHTML=cols;
+  var avg=days>0?Math.round(totCal/days):0;
+  var tag=avg>0&&avg<=T.cal?'<span style="font-size:10px;background:#d8f0e7;color:#2d6a4f;padding:2px 8px;border-radius:99px;margin-left:6px">on target</span>':avg>T.cal?'<span style="font-size:10px;background:#fdecd8;color:#b5621e;padding:2px 8px;border-radius:99px;margin-left:6px">above target</span>':'';
+  document.getElementById('week-sum').innerHTML='<div class="wsr"><span>Days logged</span><strong>'+days+' of 7</strong></div><div class="wsr"><span>Avg calories/day</span><strong>'+(avg>0?avg+' kcal':'—')+tag+'</strong></div><div class="wsr"><span>Calorie target</span><strong>1,600 kcal/day</strong></div>';
+}
+async function askAI(){
+  var q=document.getElementById('ai-q').value.trim();if(!q)return;
+  var totCal=log.reduce(function(s,e){return s+e.cal},0),totProt=Math.round(log.reduce(function(s,e){return s+e.prot},0)*10)/10;
+  var logSum=log.length>0?log.map(function(e){return e.meal+': '+e.name+' ('+e.cal+'kcal, '+e.prot+'g protein)'}).join('; '):'nothing logged yet';
+  var ans=document.getElementById('ai-answer');ans.textContent='Thinking...';
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:1000,
+      system:'You are a warm, practical nutrition coach for a 40-year-old woman, 172cm, 75kg, 35% body fat, in Malaysia. Daily targets: 1600 kcal, 120g protein, 150g carbs. She wants to lose fat and build muscle. She likes chilli. She drinks Farmhouse Fresh Milk (66kcal/100ml, 3.2g protein) and eats oat bran dry (246kcal/100g, 17.3g protein) for breakfast. Suggest Malaysian foods when helpful. Keep responses 2-4 sentences. Warm, direct, no bullet points.',
+      messages:[{role:'user',content:"Today's log: "+logSum+". Calories: "+totCal+"kcal ("+(T.cal-totCal)+" left). Protein: "+totProt+"g ("+(Math.round(T.prot-totProt))+"g left). Question: "+q}]
+    })});
+    var data=await res.json();
+    ans.textContent=data.content&&data.content[0]?data.content[0].text:'Could not get a response.';
+  }catch(e){ans.textContent='Connection error. Try again.'}
+}
+window.addEventListener('load',function(){
+  var savedToken=sessionStorage.getItem('hm26_tok');
+  var savedExp=sessionStorage.getItem('hm26_exp');
+  if(savedExp)tokenExpiry=parseInt(savedExp)||0;
+  if(savedToken&&clientId){
+    token=savedToken;
+    showApp();
+    if(clientId){
+      tokenClient=google.accounts.oauth2.initTokenClient({
+        client_id:clientId,
+        scope:'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file',
+        callback:function(r){
+          if(!r.error){token=r.access_token;tokenExpiry=Date.now()+(55*60*1000);sessionStorage.setItem('hm26_tok',token);sessionStorage.setItem('hm26_exp',String(tokenExpiry));}
+        }
+      });
+    }
+    ensureSheet().then(function(){loadFromSheet()});
+  }
+  else{
+    document.getElementById('setup-screen').style.display='block';
+    if(clientId){document.getElementById('step1').style.display='none';document.getElementById('step2').style.display='block'}
+  }
+});
+</script>
+</body>
+</html>

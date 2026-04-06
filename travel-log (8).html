@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V Goes Around the World</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<style>
+  :root {
+    --ocean-deep:   #0a3d52;
+    --ocean-mid:    #1a7a9a;
+    --turquoise:    #00b4cc;
+    --turq-light:   #4dd9ec;
+    --turq-pale:    #e0f7fb;
+    --sun:          #f5c842;
+    --sun-warm:     #f7a325;
+    --foam:         #f0fbfd;
+    --coral:        #e8604c;
+    --sage-sea:     #2a9d8f;
+    --muted:        #5a8a97;
+    --border:       #b2dce6;
+    --ink:          #0d2d3a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--foam);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 10% 0%, rgba(0,180,204,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 0%, rgba(245,200,66,0.1) 0%, transparent 45%);
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--ocean-deep) 0%, var(--ocean-mid) 60%, var(--turquoise) 100%);
+    padding: 2.5rem 3rem 3rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden; gap: 1.5rem;
+  }
+  header::after {
+    content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 32px;
+    background: var(--foam); clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  header::before {
+    content: '☀'; position: absolute; top: -1rem; right: 3rem;
+    font-size: 7rem; opacity: 0.13; line-height: 1; pointer-events: none;
+  }
+  .header-left h1 {
+    font-family: 'Cormorant Garamond', serif; font-size: 2.7rem; font-weight: 700;
+    color: #fff; line-height: 1.1; text-shadow: 0 2px 14px rgba(0,0,0,0.25);
+  }
+  .header-left h1 em { color: var(--sun); font-style: italic; }
+  .header-left p {
+    margin-top: 0.5rem; font-size: 0.7rem; color: rgba(255,255,255,0.6);
+    letter-spacing: 0.2em; text-transform: uppercase; font-weight: 300;
+  }
+  .stats { display: flex; gap: 1rem; flex-shrink: 0; }
+  .stat {
+    text-align: center; background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2); border-radius: 14px;
+    padding: 0.7rem 1.1rem; backdrop-filter: blur(4px);
+  }
+  .stat-number {
+    font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 700;
+    color: var(--sun); line-height: 1; display: block;
+  }
+  .stat-label {
+    font-size: 0.58rem; color: rgba(255,255,255,0.65); letter-spacing: 0.14em;
+    text-transform: uppercase; margin-top: 0.2rem; display: block;
+  }
+
+  /* ── TOOLBAR ── */
+  .toolbar {
+    padding: 1rem 3rem; display: flex; gap: 0.8rem; align-items: center;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    background: rgba(255,255,255,0.7); backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .filter-tabs {
+    display: flex; border: 1.5px solid var(--border); border-radius: 30px;
+    overflow: hidden; background: #fff;
+  }
+  .filter-tab {
+    padding: 0.4rem 0.9rem; font-family: 'Jost', sans-serif; font-size: 0.67rem;
+    letter-spacing: 0.07em; text-transform: uppercase; border: none;
+    background: transparent; cursor: pointer; color: var(--muted); transition: all 0.2s; font-weight: 500;
+  }
+  .filter-tab.active { background: var(--turquoise); color: #fff; border-radius: 30px; }
+  .filter-tab:hover:not(.active) { color: var(--ocean-mid); }
+  .search-box { flex: 1; min-width: 160px; max-width: 280px; position: relative; }
+  .search-box input {
+    width: 100%; padding: 0.45rem 0.9rem 0.45rem 2rem; font-family: 'Jost', sans-serif;
+    font-size: 0.78rem; border: 1.5px solid var(--border); background: #fff;
+    color: var(--ink); border-radius: 30px; outline: none; transition: border-color 0.15s;
+  }
+  .search-box input:focus { border-color: var(--turquoise); }
+  .search-box input::placeholder { color: var(--muted); }
+  .search-box::before {
+    content: '⌕'; position: absolute; left: 0.7rem; top: 50%;
+    transform: translateY(-50%); color: var(--muted); font-size: 1rem; pointer-events: none;
+  }
+  .sort-select {
+    padding: 0.45rem 0.9rem; font-family: 'Jost', sans-serif; font-size: 0.7rem;
+    border: 1.5px solid var(--border); background: #fff; color: var(--ink);
+    border-radius: 30px; cursor: pointer; outline: none;
+  }
+  .btn-add {
+    margin-left: auto; padding: 0.5rem 1.4rem; background: var(--turquoise);
+    color: #fff; border: none; font-family: 'Jost', sans-serif; font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500; cursor: pointer;
+    border-radius: 30px; transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 2px 12px rgba(0,180,204,0.3);
+  }
+  .btn-add:hover { background: var(--sun-warm); transform: translateY(-1px); }
+  .btn-import {
+    padding: 0.5rem 1.1rem; background: transparent; color: var(--ocean-mid);
+    border: 1.5px solid var(--border); font-family: 'Jost', sans-serif; font-size: 0.7rem;
+    letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; cursor: pointer;
+    border-radius: 30px; transition: all 0.2s;
+  }
+  .btn-import:hover { border-color: var(--turquoise); color: var(--turquoise); background: rgba(0,180,204,0.05); }
+
+  /* ── MAIN LAYOUT: map left, cards right ── */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    grid-template-rows: auto;
+    gap: 0;
+    padding: 1.8rem 2.5rem;
+    align-items: start;
+  }
+
+  /* ── MAP SECTION ── */
+  .map-section {
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 24px rgba(0,80,120,0.08);
+    position: sticky;
+    top: 68px; /* sits just below sticky toolbar */
+  }
+  .map-header {
+    padding: 1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--turq-pale);
+    background: linear-gradient(90deg, rgba(0,180,204,0.06), rgba(245,200,66,0.04));
+  }
+  .map-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem; font-weight: 700; color: var(--ocean-deep);
+  }
+  .map-legend {
+    display: flex; gap: 1.2rem; align-items: center;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.67rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+  }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2); flex-shrink: 0;
+  }
+  .legend-dot.loved    { background: #f5c842; }
+  .legend-dot.visited  { background: #00b4cc; }
+  .legend-dot.wishlist { background: #2a9d8f; }
+  .legend-dot.avoid    { background: #e8604c; }
+
+  #world-map {
+    height: 480px;
+    width: 100%;
+    z-index: 1;
+  }
+
+  /* ── CARDS PANEL ── */
+  .cards-panel {
+    padding-left: 1.5rem;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .cards-panel::-webkit-scrollbar { width: 5px; }
+  .cards-panel::-webkit-scrollbar-track { background: transparent; }
+  .cards-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  /* ── ENTRIES GRID ── */
+  .entries-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    padding: 0;
+  }
+
+  /* Leaflet popup custom style */
+  .leaflet-popup-content-wrapper {
+    border-radius: 12px !important;
+    box-shadow: 0 8px 32px rgba(0,60,100,0.18) !important;
+    border: 1.5px solid var(--border) !important;
+    font-family: 'Jost', sans-serif !important;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+  .leaflet-popup-content { margin: 0 !important; min-width: 180px; }
+  .leaflet-popup-tip-container { display: none; }
+  .leaflet-popup-close-button { color: var(--muted) !important; top: 8px !important; right: 10px !important; font-size: 1rem !important; }
+
+  .popup-inner { padding: 1rem 1.2rem; }
+  .popup-type {
+    font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 0.3rem;
+  }
+  .popup-type.loved    { color: #a07000; }
+  .popup-type.visited  { color: var(--ocean-mid); }
+  .popup-type.wishlist { color: var(--sage-sea); }
+  .popup-type.avoid    { color: var(--coral); }
+  .popup-place {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.1rem;
+    font-weight: 700; color: var(--ocean-deep); line-height: 1.2;
+  }
+  .popup-country { font-size: 0.68rem; color: var(--muted); margin-top: 0.15rem; }
+  .popup-stars { font-size: 0.8rem; color: var(--sun-warm); margin-top: 0.3rem; }
+  .popup-note {
+    font-size: 0.78rem; color: #4a7a88; margin-top: 0.5rem; line-height: 1.5;
+    font-style: italic; font-family: 'Cormorant Garamond', serif;
+    border-top: 1px solid var(--turq-pale); padding-top: 0.5rem;
+  }
+  .popup-maps {
+    display: block; margin-top: 0.7rem; padding: 0.35rem 0.7rem; text-align: center;
+    background: var(--turquoise); color: #fff; border-radius: 20px;
+    font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase;
+    font-weight: 600; text-decoration: none; transition: background 0.15s;
+  }
+  .popup-maps:hover { background: var(--ocean-mid); }
+
+  .map-no-pins {
+    height: 420px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: var(--muted); gap: 0.5rem;
+  }
+  .map-no-pins span { font-size: 2.5rem; opacity: 0.4; }
+  .map-no-pins p { font-size: 0.78rem; }
+
+  /* ── ENTRIES GRID ── */
+  .entries-grid {
+    padding: 2rem 3rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.4rem;
+  }
+  .entry-card {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 1.4rem; position: relative; overflow: hidden;
+    transition: box-shadow 0.25s, transform 0.2s; animation: fadeIn 0.35s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .entry-card:hover { box-shadow: 0 8px 32px rgba(0,100,140,0.13); transform: translateY(-3px); }
+  .entry-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    border-radius: 16px 16px 0 0;
+  }
+  .entry-card.visited::before  { background: linear-gradient(90deg, var(--turquoise), var(--ocean-mid)); }
+  .entry-card.loved::before    { background: linear-gradient(90deg, var(--sun), var(--sun-warm)); }
+  .entry-card.wishlist::before { background: linear-gradient(90deg, var(--turq-light), var(--sage-sea)); }
+  .entry-card.avoid::before    { background: linear-gradient(90deg, var(--coral), #c0392b); }
+
+  .card-type-stamp {
+    position: absolute; top: 1rem; right: 1rem; font-size: 0.58rem;
+    letter-spacing: 0.1em; text-transform: uppercase; padding: 0.2rem 0.55rem;
+    border-radius: 20px; font-weight: 600;
+  }
+  .entry-card.visited  .card-type-stamp { background: rgba(0,180,204,0.12);  color: var(--ocean-mid); border: 1px solid rgba(0,180,204,0.3); }
+  .entry-card.loved    .card-type-stamp { background: rgba(245,200,66,0.15); color: #b88000;          border: 1px solid rgba(245,200,66,0.4); }
+  .entry-card.wishlist .card-type-stamp { background: rgba(42,157,143,0.12); color: var(--sage-sea);  border: 1px solid rgba(42,157,143,0.3); }
+  .entry-card.avoid    .card-type-stamp { background: rgba(232,96,76,0.1);   color: var(--coral);     border: 1px solid rgba(232,96,76,0.3); }
+
+  .card-place {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 700;
+    margin-top: 0.3rem; padding-right: 4.5rem; line-height: 1.2; color: var(--ocean-deep);
+  }
+  .card-place a {
+    color: inherit; text-decoration: none;
+    border-bottom: 1.5px dashed rgba(0,180,204,0.35); transition: color 0.15s, border-color 0.15s;
+  }
+  .card-place a:hover { color: var(--turquoise); border-bottom-color: var(--turquoise); }
+  .card-country { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.3rem; }
+  .card-date    { font-size: 0.65rem; color: var(--muted); margin-top: 0.15rem; }
+  .card-stars   { margin-top: 0.7rem; font-size: 0.9rem; color: var(--sun-warm); }
+  .card-note {
+    margin-top: 0.75rem; font-size: 0.9rem; color: #4a7a88; line-height: 1.65;
+    font-style: italic; border-left: 2px solid var(--turq-pale); padding-left: 0.7rem;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .card-geo-status {
+    font-size: 0.6rem; color: var(--muted); margin-top: 0.4rem;
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+  .card-geo-status.pinned { color: var(--sage-sea); }
+  .card-geo-status.pending { color: var(--sun-warm); }
+  .card-actions {
+    margin-top: 1rem; display: flex; gap: 0.5rem;
+    padding-top: 0.75rem; border-top: 1px solid var(--turq-pale); flex-wrap: wrap;
+  }
+  .card-btn {
+    font-family: 'Jost', sans-serif; font-size: 0.62rem; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 0.3rem 0.8rem; border: 1px solid var(--border);
+    background: transparent; cursor: pointer; border-radius: 20px; color: var(--muted);
+    transition: all 0.15s; font-weight: 500; text-decoration: none; display: inline-block;
+  }
+  .card-btn:hover        { border-color: var(--turquoise); color: var(--turquoise); }
+  .card-btn.delete:hover { border-color: var(--coral); color: var(--coral); }
+  .card-btn.maps { border-color: rgba(0,180,204,0.4); color: var(--turquoise); }
+  .card-btn.maps:hover { background: var(--turquoise); color: #fff; border-color: var(--turquoise); }
+  .card-btn.spots-toggle { border-color: rgba(245,200,66,0.5); color: var(--sun-warm); }
+  .card-btn.spots-toggle:hover { background: var(--sun-warm); color: #fff; border-color: var(--sun-warm); }
+
+  /* ── SPOTS SECTION ── */
+  .spots-section {
+    margin-top: 1rem; border-top: 1px dashed var(--border); padding-top: 0.9rem;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  .spots-section.open { display: block; }
+
+  .spots-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 0.7rem;
+  }
+  .spots-title {
+    font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  .spots-add-btn {
+    font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.22rem 0.65rem; border: 1px solid rgba(245,200,66,0.5);
+    background: transparent; cursor: pointer; border-radius: 20px;
+    color: var(--sun-warm); transition: all 0.15s; font-weight: 500;
+    font-family: 'Jost', sans-serif;
+  }
+  .spots-add-btn:hover { background: var(--sun-warm); color: #fff; }
+
+  .spot-item {
+    display: flex; align-items: flex-start; gap: 0.6rem;
+    padding: 0.65rem 0.75rem; background: var(--foam); border-radius: 10px;
+    margin-bottom: 0.5rem; border: 1px solid var(--border);
+    transition: box-shadow 0.15s;
+  }
+  .spot-item:hover { box-shadow: 0 2px 10px rgba(0,100,140,0.08); }
+
+  .spot-emoji { font-size: 1.1rem; line-height: 1.3; flex-shrink: 0; }
+
+  .spot-body { flex: 1; min-width: 0; }
+  .spot-name {
+    font-weight: 600; font-size: 0.8rem; color: var(--ocean-deep);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .spot-name a { color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(0,180,204,0.3); }
+  .spot-name a:hover { color: var(--turquoise); }
+
+  .spot-meta {
+    display: flex; align-items: center; gap: 0.5rem; margin-top: 0.15rem; flex-wrap: wrap;
+  }
+  .spot-cat {
+    font-size: 0.58rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+  }
+  .spot-price { font-size: 0.7rem; color: var(--sage-sea); font-weight: 600; }
+  .spot-stars { font-size: 0.7rem; color: var(--sun-warm); }
+  .spot-note {
+    font-size: 0.72rem; color: #4a7a88; margin-top: 0.3rem; line-height: 1.5;
+    font-style: italic; font-family: 'Cormorant Garamond', serif;
+  }
+  .spot-actions { display: flex; gap: 0.3rem; flex-shrink: 0; margin-top: 0.1rem; }
+  .spot-btn {
+    background: none; border: none; cursor: pointer; font-size: 0.7rem;
+    color: var(--muted); padding: 0.15rem 0.3rem; border-radius: 4px;
+    transition: color 0.1s; line-height: 1;
+  }
+  .spot-btn:hover { color: var(--coral); }
+  .spot-btn.edit:hover { color: var(--turquoise); }
+
+  .spots-empty {
+    font-size: 0.72rem; color: var(--muted); text-align: center; padding: 0.5rem 0;
+    font-style: italic;
+  }
+
+  /* ── SPOT MODAL ── */
+  .spot-modal {
+    max-width: 460px;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(10,40,60,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; backdrop-filter: blur(4px); animation: fadeOverlay 0.2s ease;
+  }
+  @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: #fff; border: 1.5px solid var(--border); border-radius: 20px;
+    width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+    padding: 2rem; position: relative; animation: slideUp 0.25s ease;
+    box-shadow: 0 24px 60px rgba(0,80,120,0.2);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  .modal h2 {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.7rem; font-weight: 700;
+    color: var(--ocean-deep); margin-bottom: 1.4rem; padding-bottom: 1rem;
+    border-bottom: 1px solid var(--turq-pale);
+  }
+  .modal-close {
+    position: absolute; top: 1.2rem; right: 1.2rem; background: none;
+    border: 1px solid var(--border); width: 28px; height: 28px; border-radius: 50%;
+    cursor: pointer; font-size: 0.75rem; color: var(--muted);
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .modal-close:hover { border-color: var(--turquoise); color: var(--turquoise); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { margin-bottom: 1.1rem; }
+  .form-group label {
+    display: block; font-size: 0.63rem; letter-spacing: 0.13em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 0.4rem; font-weight: 500;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%; padding: 0.6rem 0.9rem; font-family: 'Jost', sans-serif; font-size: 0.82rem;
+    border: 1.5px solid var(--border); background: var(--foam); color: var(--ink);
+    border-radius: 10px; outline: none; transition: border-color 0.15s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--turquoise); background: #fff; }
+  .form-group textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+  .star-rating { display: flex; gap: 0.3rem; }
+  .star-btn {
+    background: none; border: none; font-size: 1.5rem; cursor: pointer;
+    color: var(--border); transition: color 0.1s, transform 0.1s; padding: 0; line-height: 1;
+  }
+  .star-btn:hover, .star-btn.active { color: var(--sun-warm); }
+  .star-btn:hover { transform: scale(1.2); }
+  .type-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+  .type-option {
+    padding: 0.65rem 0.3rem; text-align: center; border: 1.5px solid var(--border);
+    border-radius: 12px; cursor: pointer; font-size: 0.62rem; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted); transition: all 0.15s; font-weight: 500;
+  }
+  .type-option .type-icon { display: block; font-size: 1.3rem; margin-bottom: 0.25rem; }
+  .type-option:hover { border-color: var(--turquoise); color: var(--turquoise); }
+  .type-option.selected-visited  { background: rgba(0,180,204,0.1);  border-color: var(--turquoise); color: var(--ocean-mid); }
+  .type-option.selected-loved    { background: rgba(245,200,66,0.12); border-color: var(--sun-warm);  color: #a07000; }
+  .type-option.selected-wishlist { background: rgba(42,157,143,0.1);  border-color: var(--sage-sea);  color: var(--sage-sea); }
+  .type-option.selected-avoid    { background: rgba(232,96,76,0.1);   border-color: var(--coral);     color: var(--coral); }
+  .geocode-hint {
+    font-size: 0.68rem; color: var(--muted); margin-top: 0.4rem;
+    padding: 0.5rem 0.7rem; background: var(--turq-pale); border-radius: 8px;
+    line-height: 1.4;
+  }
+  .btn-save {
+    width: 100%; padding: 0.85rem;
+    background: linear-gradient(135deg, var(--turquoise), var(--ocean-mid));
+    color: #fff; border: none; font-family: 'Jost', sans-serif; font-size: 0.75rem;
+    letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; cursor: pointer;
+    border-radius: 12px; margin-top: 0.5rem;
+    transition: opacity 0.15s, transform 0.1s;
+    box-shadow: 0 4px 16px rgba(0,140,180,0.3);
+    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  }
+  .btn-save:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-save.loading { opacity: 0.7; pointer-events: none; }
+
+  .empty-state { grid-column: 1/-1; text-align: center; padding: 5rem 2rem; color: var(--muted); }
+  .empty-state .empty-icon { font-size: 3.5rem; margin-bottom: 1rem; opacity: 0.5; }
+  .empty-state h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--ocean-deep); }
+  .empty-state p { font-size: 0.78rem; line-height: 1.7; }
+
+  @media (max-width: 900px) {
+    .main-layout {
+      grid-template-columns: 1fr;
+      padding: 1.5rem;
+    }
+    .map-section { position: static; }
+    .cards-panel { padding-left: 0; margin-top: 1.5rem; max-height: none; overflow-y: visible; }
+    .entries-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    header { flex-direction: column; align-items: flex-start; padding: 2rem 1.5rem 2.5rem; }
+    .stats { flex-wrap: wrap; gap: 0.8rem; }
+    .toolbar { padding: 1rem 1.5rem; }
+    .btn-add { margin-left: 0; }
+    .main-layout { padding: 1rem; }
+    #world-map { height: 260px; }
+    .form-row { grid-template-columns: 1fr; }
+    .type-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>
+      <svg viewBox="0 0 44 28" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:2.2rem;height:1.4rem;vertical-align:middle;margin-right:0.35rem;margin-bottom:0.2rem;filter:drop-shadow(0 1px 4px rgba(0,0,0,0.2))">
+        <!-- outer almond shape -->
+        <path d="M2 14 C8 4, 36 4, 42 14 C36 24, 8 24, 2 14 Z" stroke="#f5c842" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+        <!-- iris -->
+        <circle cx="22" cy="14" r="6.5" fill="#f5c842" opacity="0.9"/>
+        <!-- pupil -->
+        <circle cx="22" cy="14" r="3.2" fill="#0a3d52"/>
+        <!-- light reflection -->
+        <circle cx="24" cy="12" r="1.1" fill="white" opacity="0.85"/>
+      </svg>V Goes <em>Around the World</em></h1>
+    <p>Seeing the world through Ivy's eyes · Sun · Sea · Blue Skies</p>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-number" id="stat-visited">0</span>
+      <span class="stat-label">Visited</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number" id="stat-loved">0</span>
+      <span class="stat-label">Loved</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number" id="stat-wishlist">0</span>
+      <span class="stat-label">Wish List</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number" id="stat-countries">0</span>
+      <span class="stat-label">Countries</span>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="filter-tabs">
+    <button class="filter-tab active" data-filter="all">All</button>
+    <button class="filter-tab" data-filter="loved">❤ Loved</button>
+    <button class="filter-tab" data-filter="visited">✓ Been</button>
+    <button class="filter-tab" data-filter="wishlist">✦ Wish</button>
+    <button class="filter-tab" data-filter="avoid">✕ Avoid</button>
+  </div>
+  <div class="search-box">
+    <input type="text" id="search-input" placeholder="Search places...">
+  </div>
+  <select class="sort-select" id="sort-select">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="alpha">A → Z</option>
+    <option value="rating">Top rated</option>
+  </select>
+  <button class="btn-add" onclick="openModal()">+ Add Place</button>
+  <button class="btn-import" onclick="openTakeout()">⬆ Import Google Data</button>
+  <button class="btn-import" onclick="openSetup()" style="border-color:rgba(42,157,143,0.4);color:var(--sage-sea)" title="Cloud sync settings">☁ Sync</button>
+  <span id="sync-status" style="font-size:0.65rem;font-weight:500;letter-spacing:0.08em;color:var(--sage-sea)"></span>
+</div>
+
+<!-- MAP + CARDS SIDE BY SIDE -->
+<div class="main-layout">
+
+  <!-- WORLD MAP -->
+  <div class="map-section">
+    <div class="map-header">
+      <h2>🌍 My World Map</h2>
+      <div class="map-legend">
+        <div class="legend-item"><div class="legend-dot loved"></div> Loved</div>
+        <div class="legend-item"><div class="legend-dot visited"></div> Visited</div>
+        <div class="legend-item"><div class="legend-dot wishlist"></div> Wish List</div>
+        <div class="legend-item"><div class="legend-dot avoid"></div> Avoid</div>
+      </div>
+    </div>
+    <div id="world-map"></div>
+  </div>
+
+  <!-- CARDS PANEL -->
+  <div class="cards-panel">
+    <div class="entries-grid" id="entries-grid"></div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" style="display:none">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modal-title">Add a Place</h2>
+
+    <div class="form-group">
+      <label>Status</label>
+      <div class="type-grid">
+        <div class="type-option" data-type="visited" onclick="selectType('visited')">
+          <span class="type-icon">✈️</span>Been there
+        </div>
+        <div class="type-option" data-type="loved" onclick="selectType('loved')">
+          <span class="type-icon">❤️</span>Loved it
+        </div>
+        <div class="type-option" data-type="wishlist" onclick="selectType('wishlist')">
+          <span class="type-icon">🌟</span>Wish list
+        </div>
+        <div class="type-option" data-type="avoid" onclick="selectType('avoid')">
+          <span class="type-icon">🚫</span>Avoid
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Place / City</label>
+        <input type="text" id="f-place" placeholder="e.g. Santorini">
+      </div>
+      <div class="form-group">
+        <label>Country</label>
+        <input type="text" id="f-country" placeholder="e.g. Greece">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date Visited (optional)</label>
+        <div style="display:flex;gap:0.5rem;">
+          <select id="f-month" style="flex:1">
+            <option value="">Month</option>
+            <option value="01">January</option><option value="02">February</option>
+            <option value="03">March</option><option value="04">April</option>
+            <option value="05">May</option><option value="06">June</option>
+            <option value="07">July</option><option value="08">August</option>
+            <option value="09">September</option><option value="10">October</option>
+            <option value="11">November</option><option value="12">December</option>
+          </select>
+          <select id="f-year" style="flex:1" id="f-year"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Rating</label>
+        <div class="star-rating" id="star-rating">
+          <button class="star-btn" data-star="1" onclick="setRating(1)">★</button>
+          <button class="star-btn" data-star="2" onclick="setRating(2)">★</button>
+          <button class="star-btn" data-star="3" onclick="setRating(3)">★</button>
+          <button class="star-btn" data-star="4" onclick="setRating(4)">★</button>
+          <button class="star-btn" data-star="5" onclick="setRating(5)">★</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Notes / Memory</label>
+      <textarea id="f-note" placeholder="What made it special? A view, a meal, a moment..."></textarea>
+    </div>
+
+    <div class="geocode-hint">📍 The place will be automatically pinned on your world map when saved.</div>
+
+    <button class="btn-save" id="btn-save" onclick="saveEntry()">
+      <span id="save-label">Save to Log</span>
+    </button>
+  </div>
+</div>
+
+<!-- Spot Add/Edit Modal -->
+<div class="modal-overlay" id="spot-modal" style="display:none">
+  <div class="modal spot-modal">
+    <button class="modal-close" onclick="closeSpotModal()">✕</button>
+    <h2 id="spot-modal-title">Add a Spot</h2>
+
+    <div class="form-group">
+      <label>Category</label>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem" id="spot-cat-grid">
+        <div class="type-option" data-cat="restaurant" onclick="selectSpotCat('restaurant')"><span class="type-icon">🍽️</span>Restaurant</div>
+        <div class="type-option" data-cat="hotel"      onclick="selectSpotCat('hotel')">     <span class="type-icon">🏨</span>Hotel</div>
+        <div class="type-option" data-cat="cafe"       onclick="selectSpotCat('cafe')">      <span class="type-icon">☕</span>Café</div>
+        <div class="type-option" data-cat="bar"        onclick="selectSpotCat('bar')">       <span class="type-icon">🍸</span>Bar</div>
+        <div class="type-option" data-cat="activity"   onclick="selectSpotCat('activity')">  <span class="type-icon">🎯</span>Activity</div>
+        <div class="type-option" data-cat="beach"      onclick="selectSpotCat('beach')">     <span class="type-icon">🏖️</span>Beach</div>
+        <div class="type-option" data-cat="shop"       onclick="selectSpotCat('shop')">      <span class="type-icon">🛍️</span>Shop</div>
+        <div class="type-option" data-cat="other"      onclick="selectSpotCat('other')">     <span class="type-icon">📌</span>Other</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="sp-name" placeholder="e.g. Nobu Restaurant">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Rating</label>
+        <div class="star-rating" id="spot-star-rating">
+          <button class="star-btn" data-star="1" onclick="setSpotRating(1)">★</button>
+          <button class="star-btn" data-star="2" onclick="setSpotRating(2)">★</button>
+          <button class="star-btn" data-star="3" onclick="setSpotRating(3)">★</button>
+          <button class="star-btn" data-star="4" onclick="setSpotRating(4)">★</button>
+          <button class="star-btn" data-star="5" onclick="setSpotRating(5)">★</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Price Range</label>
+        <div style="display:flex;gap:0.4rem" id="price-btns">
+          <button class="card-btn" onclick="selectPrice('$')"   id="pb1" style="flex:1;text-align:center">$</button>
+          <button class="card-btn" onclick="selectPrice('$$')"  id="pb2" style="flex:1;text-align:center">$$</button>
+          <button class="card-btn" onclick="selectPrice('$$$')" id="pb3" style="flex:1;text-align:center">$$$</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Your Review / Notes</label>
+      <textarea id="sp-note" placeholder="What was great? Must-try dish? Tips for others..."></textarea>
+    </div>
+
+    <button class="btn-save" onclick="saveSpot()">Save Spot</button>
+  </div>
+</div>
+
+<!-- Cloud Sync Setup Modal -->
+<div class="modal-overlay" id="setup-modal" style="display:none">
+  <div class="modal" style="max-width:560px">
+    <button class="modal-close" onclick="closeSetup()">✕</button>
+    <h2>☁ Cloud Sync</h2>
+
+    <p style="font-size:0.8rem;color:var(--muted);line-height:1.7;margin-bottom:1.2rem">
+      Sync your travel log across all devices — phone, laptop, any browser — using a free <strong>JSONBin</strong> account. Your data is stored privately in your own bin, protected by your API key.
+    </p>
+
+    <div style="background:var(--turq-pale);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.2rem;font-size:0.75rem;line-height:2;color:var(--ocean-deep)">
+      <strong>Step 1 — Get a free JSONBin account:</strong><br>
+      Go to <a href="https://jsonbin.io" target="_blank" style="color:var(--turquoise)">jsonbin.io</a> → Sign up free → Go to <em>API Keys</em> → copy your <strong>Master Key</strong><br><br>
+      <strong>Step 2 — Paste your Master Key below</strong> and click Save & Connect.<br>
+      A private bin will be created automatically for your data.<br><br>
+      <strong>Step 3 — On your phone or other device:</strong><br>
+      Open the same hosted URL → click ☁ Sync → enter the same Master Key <em>and</em> the Bin ID shown after connecting.
+    </div>
+
+    <div class="form-group">
+      <label>Master Key (from jsonbin.io → API Keys)</label>
+      <input type="password" id="setup-key" placeholder="$2b$10$..." autocomplete="off">
+    </div>
+
+    <div class="form-group">
+      <label>Bin ID <span style="font-weight:300;text-transform:none;letter-spacing:0">(leave blank on first setup — filled automatically)</span></label>
+      <input type="text" id="setup-binid" placeholder="e.g. 64fa3c..." autocomplete="off">
+    </div>
+
+    <div id="setup-status" style="font-size:0.78rem;line-height:1.7;margin-bottom:1rem;color:var(--ocean-deep)"></div>
+
+    <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+      <button class="btn-save" id="setup-save-btn" onclick="saveSetup()" style="flex:1;margin-top:0">Save & Connect</button>
+      <button onclick="disconnectSync()" style="padding:0.85rem 1rem;background:transparent;border:1.5px solid var(--border);color:var(--muted);font-family:Jost,sans-serif;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;border-radius:12px;white-space:nowrap">Disconnect</button>
+    </div>
+
+    <p style="font-size:0.68rem;color:var(--muted);margin-top:1rem;line-height:1.6">
+      🔒 Your data is stored in <em>your</em> JSONBin account, not on any third-party server. The Master Key never leaves your device except to talk directly to JSONBin's API.
+    </p>
+  </div>
+</div>
+
+<!-- Takeout Import Modal -->
+<div class="modal-overlay" id="takeout-modal" style="display:none">
+  <div class="modal" style="max-width:580px">
+    <button class="modal-close" onclick="closeTakeout()">✕</button>
+    <h2>Import from Google Timeline</h2>
+
+    <div style="font-size:0.8rem;color:var(--ocean-deep);line-height:1.8;margin-bottom:1rem">
+      <strong>⚠️ Important: Google changed everything in late 2024.</strong><br>
+      Your Timeline is now stored <em>on your phone only</em> — not in the cloud. You must export from the <strong>Google Maps app on your phone</strong>.
+    </div>
+
+    <div style="background:var(--turq-pale);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1rem;font-size:0.75rem;line-height:2;color:var(--ocean-deep)">
+      <strong>📱 Android:</strong><br>
+      Settings → Location → Location Services → Timeline → Export Timeline Data → Save<br>
+      You'll get a file called <code style="background:rgba(0,0,0,0.07);padding:0.1rem 0.3rem;border-radius:4px">Timeline.json</code> — transfer it to your computer, then upload below.<br><br>
+      <strong>🍎 iPhone:</strong><br>
+      Google Maps → profile icon → ··· menu → Location and privacy settings → Export Timeline data<br>
+      You'll also get a <code style="background:rgba(0,0,0,0.07);padding:0.1rem 0.3rem;border-radius:4px">Timeline.json</code> file.<br><br>
+      <strong>💻 Google Takeout (older data only):</strong><br>
+      <a href="https://takeout.google.com" target="_blank" style="color:var(--turquoise)">takeout.google.com</a> → select Location History → Export → unzip the file →
+      open <code style="background:rgba(0,0,0,0.07);padding:0.1rem 0.3rem;border-radius:4px">Semantic Location History / [Year] /</code> folder → pick any <code style="background:rgba(0,0,0,0.07);padding:0.1rem 0.3rem;border-radius:4px">YYYY_MONTH.json</code> file
+    </div>
+
+    <div style="font-size:0.72rem;color:var(--muted);margin-bottom:1rem;padding:0.6rem 0.8rem;background:#fff8e1;border-radius:8px;border-left:3px solid var(--sun-warm)">
+      🔒 <strong>Your data never leaves your computer.</strong> Everything is processed locally in your browser.
+    </div>
+
+    <div class="form-group">
+      <label>Select your exported JSON file</label>
+      <input type="file" id="takeout-file" accept=".json" style="cursor:pointer"
+        onchange="if(this.files[0]) processTakeout(this.files[0])">
+    </div>
+
+    <div id="takeout-status" style="font-size:0.78rem;line-height:1.7;color:var(--ocean-deep);margin-top:0.5rem;min-height:1.5rem"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  const STORAGE_KEY = 'world_log_v1';
+  let entries = [], currentFilter = 'all', currentRating = 0, currentType = '', editingId = null;
+  let map, markersLayer;
+
+  // ── MAP INIT ──
+  function initMap() {
+    map = L.map('world-map', {
+      center: [20, 10],
+      zoom: 2,
+      minZoom: 1,
+      maxZoom: 10,
+      scrollWheelZoom: true,
+      zoomControl: true,
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap © CARTO',
+      subdomains: 'abcd',
+      maxZoom: 19
+    }).addTo(map);
+
+    markersLayer = L.layerGroup().addTo(map);
+  }
+
+  function pinColor(type) {
+    return { loved: '#f5c842', visited: '#00b4cc', wishlist: '#2a9d8f', avoid: '#e8604c' }[type] || '#aaa';
+  }
+
+  function makeMarker(e) {
+    if (!e.lat || !e.lng) return null;
+    const color = pinColor(e.type);
+    const icon = L.divIcon({
+      className: '',
+      html: `<div style="
+        width:16px;height:16px;border-radius:50%;
+        background:${color};border:2.5px solid #fff;
+        box-shadow:0 2px 8px rgba(0,0,0,0.3);
+        cursor:pointer;
+        transition:transform 0.15s;
+      " onmouseover="this.style.transform='scale(1.4)'" onmouseout="this.style.transform='scale(1)'"></div>`,
+      iconSize: [16, 16],
+      iconAnchor: [8, 8],
+      popupAnchor: [0, -10]
+    });
+
+    const starsHtml = e.rating ? '★'.repeat(e.rating) + '☆'.repeat(5 - e.rating) : '';
+    const noteHtml  = e.note ? `<div class="popup-note">${e.note}</div>` : '';
+    const popup = `
+      <div class="popup-inner">
+        <div class="popup-type ${e.type}">${typeLabel(e.type)}</div>
+        <div class="popup-place">${e.place}</div>
+        <div class="popup-country">📍 ${e.country}</div>
+        ${starsHtml ? `<div class="popup-stars">${starsHtml}</div>` : ''}
+        ${noteHtml}
+        <a class="popup-maps" href="${mapsUrl(e.place, e.country)}" target="_blank" rel="noopener">🗺 Open in Maps</a>
+      </div>`;
+
+    const marker = L.marker([e.lat, e.lng], { icon }).bindPopup(popup, { maxWidth: 240 });
+    return marker;
+  }
+
+  function renderMap() {
+    markersLayer.clearLayers();
+    entries.forEach(e => {
+      const m = makeMarker(e);
+      if (m) markersLayer.addLayer(m);
+    });
+  }
+
+  // ── GEOCODE via Nominatim (OpenStreetMap, free, no key) ──
+  async function geocode(place, country) {
+    try {
+      const q = encodeURIComponent(`${place}, ${country}`);
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1`, {
+        headers: { 'Accept-Language': 'en', 'User-Agent': 'EyevgoesWorldLog/1.0' }
+      });
+      const data = await res.json();
+      if (data && data[0]) return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+    } catch(err) { console.warn('Geocode failed', err); }
+    return null;
+  }
+
+  // ── DATA — localStorage + optional JSONBin cloud sync ──
+  let binId   = localStorage.getItem('vgoes_bin_id')   || '';
+  let binKey  = localStorage.getItem('vgoes_bin_key')  || '';
+  let syncEnabled = !!(binId && binKey);
+  let syncPending = false;
+
+  function load() {
+    try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch(e) { entries = []; }
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    if (syncEnabled) cloudSave();
+  }
+
+  async function cloudSave() {
+    if (!binId || !binKey) return;
+    try {
+      await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Master-Key': binKey },
+        body: JSON.stringify({ entries })
+      });
+      showSyncStatus('✓ Synced', 'ok');
+    } catch(e) { showSyncStatus('⚠ Sync failed', 'warn'); }
+  }
+
+  async function cloudLoad() {
+    if (!binId || !binKey) return false;
+    try {
+      const res  = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
+        headers: { 'X-Master-Key': binKey }
+      });
+      const data = await res.json();
+      if (data?.record?.entries) {
+        entries = data.record.entries;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        return true;
+      }
+    } catch(e) { console.warn('Cloud load failed', e); }
+    return false;
+  }
+
+  function showSyncStatus(msg, type) {
+    const el = document.getElementById('sync-status');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = type === 'ok' ? 'var(--sage-sea)' : 'var(--sun-warm)';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.textContent = syncEnabled ? '☁ Sync on' : '', 3000);
+  }
+
+  // ── SETUP MODAL ──
+  function openSetup() { document.getElementById('setup-modal').style.display = 'flex'; }
+  function closeSetup() { document.getElementById('setup-modal').style.display = 'none'; }
+
+  async function saveSetup() {
+    const key = document.getElementById('setup-key').value.trim();
+    const bid = document.getElementById('setup-binid').value.trim();
+    if (!key) { alert('Please enter your Master Key.'); return; }
+
+    const btn = document.getElementById('setup-save-btn');
+    btn.textContent = 'Connecting...'; btn.disabled = true;
+
+    // If no bin ID, create a new bin
+    let finalBinId = bid;
+    if (!finalBinId) {
+      try {
+        const res = await fetch('https://api.jsonbin.io/v3/b', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Master-Key': key, 'X-Bin-Name': 'VgoesWorldLog', 'X-Bin-Private': 'true' },
+          body: JSON.stringify({ entries })
+        });
+        const data = await res.json();
+        if (data?.metadata?.id) {
+          finalBinId = data.metadata.id;
+        } else {
+          alert('Could not create bin. Check your Master Key and try again.');
+          btn.textContent = 'Save & Connect'; btn.disabled = false;
+          return;
+        }
+      } catch(e) {
+        alert('Connection failed. Check your internet and API key.');
+        btn.textContent = 'Save & Connect'; btn.disabled = false;
+        return;
+      }
+    }
+
+    binId  = finalBinId;
+    binKey = key;
+    localStorage.setItem('vgoes_bin_id',  binId);
+    localStorage.setItem('vgoes_bin_key', binKey);
+    syncEnabled = true;
+    document.getElementById('setup-binid').value = binId;
+    document.getElementById('setup-status').innerHTML = `✅ Connected! Your Bin ID is <strong>${binId}</strong> — save this somewhere safe so you can use the same bin on other devices.`;
+    document.getElementById('sync-status').textContent = '☁ Sync on';
+    document.getElementById('sync-status').style.color = 'var(--sage-sea)';
+    btn.textContent = 'Save & Connect'; btn.disabled = false;
+    cloudSave();
+  }
+
+  function disconnectSync() {
+    if (!confirm('Disconnect cloud sync? Your local data stays safe.')) return;
+    binId = ''; binKey = ''; syncEnabled = false;
+    localStorage.removeItem('vgoes_bin_id');
+    localStorage.removeItem('vgoes_bin_key');
+    document.getElementById('sync-status').textContent = '';
+    document.getElementById('setup-status').textContent = '';
+    document.getElementById('setup-key').value = '';
+    document.getElementById('setup-binid').value = '';
+    closeSetup();
+  }
+
+
+
+  // ── MODAL ──
+  function openModal(id = null) {
+    editingId = id; currentRating = 0; currentType = '';
+    ['f-place','f-country','f-note'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('f-month').value = '';
+    document.getElementById('f-year').value = '';
+    document.querySelectorAll('.type-option').forEach(el => el.className = 'type-option');
+    document.querySelectorAll('.star-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('modal-title').textContent = 'Add a Place';
+    setSaveLoading(false);
+    if (id) {
+      const e = entries.find(x => x.id === id);
+      if (e) {
+        document.getElementById('modal-title').textContent = 'Edit Entry';
+        document.getElementById('f-place').value = e.place;
+        document.getElementById('f-country').value = e.country;
+        if (e.date) {
+          const [dy, dm] = e.date.split('-');
+          document.getElementById('f-month').value = dm || '';
+          document.getElementById('f-year').value  = dy || '';
+        }
+        document.getElementById('f-note').value = e.note || '';
+        selectType(e.type); setRating(e.rating || 0);
+      }
+    }
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+  function selectType(type) {
+    currentType = type;
+    document.querySelectorAll('.type-option').forEach(el => {
+      el.className = 'type-option';
+      if (el.dataset.type === type) el.classList.add(`selected-${type}`);
+    });
+  }
+
+  function setRating(n) {
+    currentRating = n;
+    document.querySelectorAll('.star-btn').forEach(btn =>
+      btn.classList.toggle('active', parseInt(btn.dataset.star) <= n));
+  }
+
+  function setSaveLoading(loading) {
+    const btn = document.getElementById('btn-save');
+    const lbl = document.getElementById('save-label');
+    if (loading) {
+      btn.classList.add('loading');
+      lbl.textContent = '📍 Pinning to map...';
+    } else {
+      btn.classList.remove('loading');
+      lbl.textContent = 'Save to Log';
+    }
+  }
+
+  async function saveEntry() {
+    const place   = document.getElementById('f-place').value.trim();
+    const country = document.getElementById('f-country').value.trim();
+    if (!place || !country) { alert('Please fill in the place and country.'); return; }
+    if (!currentType) { alert('Please select a status.'); return; }
+
+    setSaveLoading(true);
+
+    // Reuse existing coords if editing and place/country unchanged
+    let lat = null, lng = null;
+    if (editingId) {
+      const existing = entries.find(x => x.id === editingId);
+      if (existing && existing.place === place && existing.country === country) {
+        lat = existing.lat; lng = existing.lng;
+      }
+    }
+
+    if (!lat) {
+      const coords = await geocode(place, country);
+      if (coords) { lat = coords.lat; lng = coords.lng; }
+    }
+
+    const entry = {
+      id: editingId || Date.now().toString(), place, country, type: currentType,
+      rating: currentRating,
+      date: (() => { const m = document.getElementById('f-month').value; const y = document.getElementById('f-year').value; return (y && m) ? `${y}-${m}` : (y ? y : ''); })(),
+      note: document.getElementById('f-note').value.trim(),
+      lat, lng,
+      created: editingId ? (entries.find(x=>x.id===editingId)?.created||Date.now()) : Date.now()
+    };
+
+    if (editingId) entries[entries.findIndex(x=>x.id===editingId)] = entry;
+    else entries.unshift(entry);
+
+    save();
+    setSaveLoading(false);
+    closeModal();
+    render();
+    renderMap();
+
+    // Fly to new pin if we got coords
+    if (lat && lng) {
+      map.flyTo([lat, lng], 5, { duration: 1.5 });
+    }
+  }
+
+  function deleteEntry(id) {
+    if (!confirm('Remove this place from your log?')) return;
+    entries = entries.filter(x => x.id !== id);
+    save(); render(); renderMap();
+  }
+
+  // ── HELPERS ──
+  function mapsUrl(place, country) {
+    return 'https://www.google.com/maps/search/' + encodeURIComponent(place + ', ' + country);
+  }
+  function typeLabel(t) {
+    return {visited:'Been there',loved:'Loved it',wishlist:'Wish list',avoid:'Avoid'}[t]||t;
+  }
+  function stars(n) { return n ? '★'.repeat(n)+'☆'.repeat(5-n) : ''; }
+  function formatDate(d) {
+    if (!d) return '';
+    const parts = d.split('-');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    if (parts.length === 2 && parts[1]) return months[parseInt(parts[1])-1] + ' ' + parts[0];
+    return parts[0]; // year only
+  }
+
+  function updateStats() {
+    document.getElementById('stat-visited').textContent   = entries.filter(e=>e.type==='visited'||e.type==='loved').length;
+    document.getElementById('stat-loved').textContent     = entries.filter(e=>e.type==='loved').length;
+    document.getElementById('stat-wishlist').textContent  = entries.filter(e=>e.type==='wishlist').length;
+    document.getElementById('stat-countries').textContent = [...new Set(entries.map(e=>e.country.toLowerCase()))].length;
+  }
+
+  function render() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const sort   = document.getElementById('sort-select').value;
+    let filtered = entries.filter(e => {
+      if (currentFilter !== 'all' && e.type !== currentFilter) return false;
+      if (search && !e.place.toLowerCase().includes(search) && !e.country.toLowerCase().includes(search)) return false;
+      return true;
+    });
+    filtered.sort((a,b) => {
+      if (sort==='newest') return b.created-a.created;
+      if (sort==='oldest') return a.created-b.created;
+      if (sort==='alpha')  return a.place.localeCompare(b.place);
+      if (sort==='rating') return (b.rating||0)-(a.rating||0);
+      return 0;
+    });
+    const grid = document.getElementById('entries-grid');
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-state">
+        <div class="empty-icon">🌊</div>
+        <h3>${entries.length===0?'The world is waiting':'No matches found'}</h3>
+        <p>${entries.length===0?'Start logging your adventures —<br>places you\'ve been, loved, or are dreaming of.':'Try a different filter or search term.'}</p>
+      </div>`;
+      updateStats(); return;
+    }
+    grid.innerHTML = filtered.map(e => {
+      const pinStatus = e.lat
+        ? `<div class="card-geo-status pinned">📍 Pinned on map</div>`
+        : `<div class="card-geo-status pending">⚠ Not yet on map — edit to re-save</div>`;
+      const spotsCount = (e.spots||[]).length;
+      const spotsHtml = renderSpotsSection(e);
+      return `
+      <div class="entry-card ${e.type}" id="card-${e.id}">
+        <div class="card-type-stamp">${typeLabel(e.type)}</div>
+        <div class="card-place"><a href="${mapsUrl(e.place, e.country)}" target="_blank" rel="noopener">${e.place}</a></div>
+        <div class="card-country">📍 ${e.country}</div>
+        ${e.date   ? `<div class="card-date">${formatDate(e.date)}</div>` : ''}
+        ${e.rating ? `<div class="card-stars">${stars(e.rating)}</div>` : ''}
+        ${e.note   ? `<div class="card-note">${e.note}</div>` : ''}
+        ${pinStatus}
+        <div class="card-actions">
+          <a class="card-btn maps" href="${mapsUrl(e.place, e.country)}" target="_blank" rel="noopener">🗺 Maps</a>
+          <button class="card-btn spots-toggle" onclick="toggleSpots('${e.id}')">✦ Spots${spotsCount ? ' ('+spotsCount+')' : ''}</button>
+          <button class="card-btn" onclick="openModal('${e.id}')">Edit</button>
+          <button class="card-btn delete" onclick="deleteEntry('${e.id}')">Remove</button>
+        </div>
+        <div class="spots-section" id="spots-${e.id}">
+          ${spotsHtml}
+        </div>
+      </div>`;
+    }).join('');
+    updateStats();
+  }
+
+  // ── EVENT LISTENERS ──
+  document.querySelectorAll('.filter-tab').forEach(tab =>
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active'); currentFilter = tab.dataset.filter; render();
+    }));
+  document.getElementById('search-input').addEventListener('input', render);
+  document.getElementById('sort-select').addEventListener('change', render);
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('modal')) closeModal();
+  });
+
+  // Populate year dropdown
+  (function() {
+    const sel = document.getElementById('f-year');
+    const now = new Date().getFullYear();
+    for (let y = now; y >= 1980; y--) {
+      const opt = document.createElement('option');
+      opt.value = y; opt.textContent = y;
+      sel.appendChild(opt);
+    }
+  })();
+
+  // ── GOOGLE TAKEOUT IMPORT ──
+  function openTakeout() {
+    document.getElementById('takeout-modal').style.display = 'flex';
+  }
+  function closeTakeout() {
+    document.getElementById('takeout-modal').style.display = 'none';
+    document.getElementById('takeout-status').textContent = '';
+    document.getElementById('takeout-file').value = '';
+  }
+
+  async function processTakeout(file) {
+    const status = document.getElementById('takeout-status');
+    status.innerHTML = '⏳ Reading file...';
+
+    let text, json;
+    try {
+      text = await file.text();
+    } catch(e) {
+      status.innerHTML = '❌ Could not read the file. Try a different file.';
+      return;
+    }
+
+    // Try parsing as JSON
+    try {
+      json = JSON.parse(text);
+    } catch(e) {
+      status.innerHTML = `❌ <strong>Not a valid JSON file.</strong><br><br>
+        This usually means you uploaded the wrong file. Common mistakes:<br>
+        • You uploaded a <strong>.zip</strong> file — you need to <strong>unzip it first</strong> and pick a JSON file inside<br>
+        • You uploaded a photo, KML, or CSV instead of a JSON<br>
+        • The file is a <strong>Settings.json</strong> or <strong>Timeline Edits.json</strong> — these don't contain place visits<br><br>
+        <strong>What to look for:</strong><br>
+        📱 <em>From your phone export:</em> a file called <code>Timeline.json</code><br>
+        💻 <em>From Google Takeout (old):</em> files like <code>2023_MARCH.json</code> inside the <em>Semantic Location History</em> folder`;
+      return;
+    }
+
+    // ── Detect format ──
+    // Format 1: NEW phone export — has "semanticSegments" array with visit objects
+    const isNewPhone = Array.isArray(json.semanticSegments);
+    // Format 2: OLD Takeout Semantic — has "timelineObjects" array
+    const isSemantic = Array.isArray(json.timelineObjects);
+    // Format 3: Raw Records.json — has "locations" array
+    const isRecords = Array.isArray(json.locations);
+    // Non-place files
+    const isSettings = json.settings !== undefined || json.deviceSettings !== undefined;
+    const isEdits = Array.isArray(json.timelineEdits);
+
+    if (isSettings || isEdits) {
+      status.innerHTML = `⚠ This file (<strong>${file.name}</strong>) is a settings/edits file — it doesn't contain place visits.<br><br>
+        Please pick a different file:<br>
+        📱 <code>Timeline.json</code> (from phone export)<br>
+        💻 <code>2023_MARCH.json</code> style files from Semantic Location History folder`;
+      return;
+    }
+
+    if (isRecords) {
+      status.innerHTML = `ℹ <strong>Records.json detected</strong> — this is raw GPS pings, not named places.<br><br>
+        This file has <strong>${json.locations.length.toLocaleString()} location points</strong> but no place names, so it can't be auto-imported as destinations.<br><br>
+        <strong>Try instead:</strong> export from your phone as <em>Timeline.json</em>, or find the <code>Semantic Location History</code> folder in your Takeout zip and use a monthly file like <code>2023_MARCH.json</code>.`;
+      return;
+    }
+
+    if (!isNewPhone && !isSemantic) {
+      status.innerHTML = `⚠ <strong>Unrecognised format</strong> in <em>${file.name}</em>.<br><br>
+        Supported files:<br>
+        • <code>Timeline.json</code> — from Google Maps → Your Timeline → Export (phone)<br>
+        • <code>YYYY_MONTH.json</code> — from Takeout zip → Semantic Location History folder<br><br>
+        If you're sure this is the right file, it may be empty or from an unsupported Google account region.`;
+      return;
+    }
+
+    status.innerHTML = '🔍 Scanning place visits...';
+    const toAdd = [];
+
+    // ── Parse new phone format (semanticSegments) ──
+    if (isNewPhone) {
+      json.semanticSegments.forEach(seg => {
+        if (!seg.visit) return;
+        const v = seg.visit;
+        const topCandidate = v.topCandidate;
+        if (!topCandidate || !topCandidate.placeLocation) return;
+
+        const name = topCandidate.semanticType !== 'UNKNOWN'
+          ? (topCandidate.placeLocation?.name || topCandidate.placeId || null)
+          : null;
+
+        // Coordinates come as "geo:lat,lng" strings
+        let lat = null, lng = null;
+        const geoStr = topCandidate.placeLocation?.latLng || seg.startLocation?.latLng || null;
+        if (geoStr) {
+          const m = geoStr.replace('geo:', '').split(',');
+          if (m.length === 2) { lat = parseFloat(m[0]); lng = parseFloat(m[1]); }
+        }
+
+        const startTime = seg.startTime || v.hierarchyLevel;
+        let date = '';
+        if (startTime) {
+          const d = new Date(startTime);
+          if (!isNaN(d)) {
+            date = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+          }
+        }
+
+        // Use address or region as country fallback
+        const address = topCandidate.placeLocation?.address || '';
+        const country = address ? address.split(',').pop().trim() : '';
+
+        const placeName = name || (address ? address.split(',')[0].trim() : null);
+        if (!placeName || placeName.length < 2) return;
+
+        const alreadyExists = entries.some(e => e.place.toLowerCase() === placeName.toLowerCase());
+        if (!alreadyExists) toAdd.push({ name: placeName, country, lat, lng, date });
+      });
+    }
+
+    // ── Parse old Semantic format (timelineObjects) ──
+    if (isSemantic) {
+      json.timelineObjects.forEach(obj => {
+        if (!obj.placeVisit) return;
+        const pv = obj.placeVisit;
+        const loc = pv.location;
+        if (!loc || !loc.name) return;
+        const start = pv.duration?.startTimestamp;
+        let date = '';
+        if (start) {
+          const d = new Date(start);
+          if (!isNaN(d)) date = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+        }
+        const country = loc.address ? loc.address.split(',').pop().trim() : '';
+        const lat = loc.latitudeE7 ? loc.latitudeE7 / 1e7 : null;
+        const lng = loc.longitudeE7 ? loc.longitudeE7 / 1e7 : null;
+        const alreadyExists = entries.some(e => e.place.toLowerCase() === loc.name.toLowerCase());
+        if (!alreadyExists && loc.name.length > 2) toAdd.push({ name: loc.name, country, lat, lng, date });
+      });
+    }
+
+    if (toAdd.length === 0) {
+      status.innerHTML = `✅ No new places found — either all places are already logged, or this file has no named place visits.<br><br>
+        If you expected results, try a different monthly file or your <code>Timeline.json</code> phone export.`;
+      return;
+    }
+
+    // Deduplicate by name
+    const seen = new Set();
+    const unique = toAdd.filter(p => { if (seen.has(p.name.toLowerCase())) return false; seen.add(p.name.toLowerCase()); return true; });
+
+    window._takeoutPlaces = unique;
+
+    status.innerHTML = `Found <strong>${unique.length} new places</strong> to import. Review below, then click Import.<br><br>
+      <div id="takeout-list" style="max-height:200px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;margin:0.5rem 0"></div>
+      <div style="display:flex;gap:0.7rem;margin-top:0.8rem;flex-wrap:wrap">
+        <button onclick="importAllTakeout('visited')" style="padding:0.5rem 1.1rem;background:var(--turquoise);color:#fff;border:none;border-radius:20px;font-family:Jost,sans-serif;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-weight:500">Import All as Visited</button>
+        <button onclick="importAllTakeout('loved')" style="padding:0.5rem 1.1rem;background:var(--sun-warm);color:#fff;border:none;border-radius:20px;font-family:Jost,sans-serif;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;font-weight:500">Import All as Loved</button>
+      </div>`;
+
+    const list = document.getElementById('takeout-list');
+    unique.slice(0, 80).forEach(p => {
+      list.innerHTML += `<div style="padding:0.4rem 0.8rem;border-bottom:1px solid var(--turq-pale);font-size:0.75rem;display:flex;justify-content:space-between;align-items:center">
+        <span>📍 <strong>${p.name}</strong>${p.country ? ' <span style="color:var(--muted);font-size:0.65rem">· '+p.country+'</span>' : ''}</span>
+        <span style="color:var(--muted);font-size:0.65rem;white-space:nowrap;margin-left:0.5rem">${formatDate(p.date) || '—'}</span>
+      </div>`;
+    });
+    if (unique.length > 80) list.innerHTML += `<div style="padding:0.5rem 0.8rem;color:var(--muted);font-size:0.7rem">...and ${unique.length - 80} more places</div>`;
+  }
+
+  function importAllTakeout(type = 'visited') {
+    if (!window._takeoutPlaces) return;
+    window._takeoutPlaces.forEach(p => {
+      entries.unshift({
+        id: Date.now().toString() + Math.random().toString(36).slice(2),
+        place: p.name, country: p.country || '',
+        type, rating: 0, date: p.date || '', note: '',
+        lat: p.lat, lng: p.lng,
+        created: Date.now()
+      });
+    });
+    save(); render(); renderMap();
+    document.getElementById('takeout-status').innerHTML =
+      `✅ Imported <strong>${window._takeoutPlaces.length} places</strong> as "${type === 'loved' ? 'Loved it' : 'Been there'}".<br>Open each card to add ratings, notes and more!`;
+    window._takeoutPlaces = null;
+  }
+
+  // ── SPOTS ──
+  const SPOT_EMOJIS = { restaurant:'🍽️', hotel:'🏨', cafe:'☕', bar:'🍸', activity:'🎯', beach:'🏖️', shop:'🛍️', other:'📌' };
+  const SPOT_LABELS = { restaurant:'Restaurant', hotel:'Hotel', cafe:'Café', bar:'Bar', activity:'Activity', beach:'Beach', shop:'Shop', other:'Other' };
+
+  let currentSpotEntryId = null, currentSpotId = null, currentSpotCat = '', currentSpotRating = 0, currentSpotPrice = '';
+
+  function renderSpotsSection(e) {
+    const spots = e.spots || [];
+    let html = `<div class="spots-header">
+      <span class="spots-title">✦ Recommended Spots</span>
+      <button class="spots-add-btn" onclick="openSpotModal('${e.id}')">+ Add Spot</button>
+    </div>`;
+    if (!spots.length) {
+      html += `<div class="spots-empty">No spots yet — add your favourite restaurants, hotels & more!</div>`;
+    } else {
+      spots.forEach(s => {
+        const emoji = SPOT_EMOJIS[s.cat] || '📌';
+        const mUrl  = `https://www.google.com/maps/search/${encodeURIComponent(s.name+', '+(e.place||'')+', '+(e.country||''))}`;
+        html += `<div class="spot-item" id="spot-item-${s.id}">
+          <div class="spot-emoji">${emoji}</div>
+          <div class="spot-body">
+            <div class="spot-name"><a href="${mUrl}" target="_blank" rel="noopener">${s.name}</a></div>
+            <div class="spot-meta">
+              <span class="spot-cat">${SPOT_LABELS[s.cat]||s.cat}</span>
+              ${s.price ? `<span class="spot-price">${s.price}</span>` : ''}
+              ${s.rating ? `<span class="spot-stars">${'★'.repeat(s.rating)}${'☆'.repeat(5-s.rating)}</span>` : ''}
+            </div>
+            ${s.note ? `<div class="spot-note">${s.note}</div>` : ''}
+          </div>
+          <div class="spot-actions">
+            <button class="spot-btn edit" onclick="openSpotModal('${e.id}','${s.id}')" title="Edit">✎</button>
+            <button class="spot-btn" onclick="deleteSpot('${e.id}','${s.id}')" title="Remove">✕</button>
+          </div>
+        </div>`;
+      });
+    }
+    return html;
+  }
+
+  function toggleSpots(entryId) {
+    const sec = document.getElementById('spots-'+entryId);
+    if (!sec) return;
+    const opening = !sec.classList.contains('open');
+    sec.classList.toggle('open');
+    // Show/clear spot pins on map
+    if (opening) {
+      const entry = entries.find(e => e.id === entryId);
+      if (entry) showSpotPins(entry);
+    } else {
+      if (spotMarkersLayer) spotMarkersLayer.clearLayers();
+    }
+  }
+
+  function openSpotModal(entryId, spotId = null) {
+    currentSpotEntryId = entryId; currentSpotId = spotId;
+    currentSpotCat = ''; currentSpotRating = 0; currentSpotPrice = '';
+    document.getElementById('sp-name').value = '';
+    document.getElementById('sp-note').value = '';
+    document.querySelectorAll('#spot-cat-grid .type-option').forEach(el => el.className = 'type-option');
+    document.querySelectorAll('#spot-star-rating .star-btn').forEach(el => el.classList.remove('active'));
+    ['pb1','pb2','pb3'].forEach(id => { const b = document.getElementById(id); if(b){b.style.background='';b.style.color='';b.style.borderColor='';} });
+    document.getElementById('spot-modal-title').textContent = spotId ? 'Edit Spot' : 'Add a Spot';
+    if (spotId) {
+      const entry = entries.find(e => e.id === entryId);
+      const spot  = (entry?.spots||[]).find(s => s.id === spotId);
+      if (spot) {
+        document.getElementById('sp-name').value = spot.name;
+        document.getElementById('sp-note').value = spot.note || '';
+        selectSpotCat(spot.cat);
+        setSpotRating(spot.rating || 0);
+        if (spot.price) selectPrice(spot.price);
+      }
+    }
+    document.getElementById('spot-modal').style.display = 'flex';
+  }
+
+  function closeSpotModal() { document.getElementById('spot-modal').style.display = 'none'; }
+
+  function selectSpotCat(cat) {
+    currentSpotCat = cat;
+    document.querySelectorAll('#spot-cat-grid .type-option').forEach(el => {
+      el.className = 'type-option';
+      if (el.dataset.cat === cat) el.classList.add('selected-visited');
+    });
+  }
+
+  function setSpotRating(n) {
+    currentSpotRating = n;
+    document.querySelectorAll('#spot-star-rating .star-btn').forEach(btn =>
+      btn.classList.toggle('active', parseInt(btn.dataset.star) <= n));
+  }
+
+  function selectPrice(p) {
+    currentSpotPrice = p;
+    [['$','pb1'],['$$','pb2'],['$$$','pb3']].forEach(([v,id]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      if (v === p) { btn.style.background='var(--sage-sea)'; btn.style.color='#fff'; btn.style.borderColor='var(--sage-sea)'; }
+      else { btn.style.background=''; btn.style.color=''; btn.style.borderColor=''; }
+    });
+  }
+
+  function saveSpot() {
+    const name = document.getElementById('sp-name').value.trim();
+    if (!name) { alert('Please enter a spot name.'); return; }
+    if (!currentSpotCat) { alert('Please choose a category.'); return; }
+    const entry = entries.find(e => e.id === currentSpotEntryId);
+    if (!entry) return;
+    if (!entry.spots) entry.spots = [];
+    const spot = {
+      id: currentSpotId || Date.now().toString()+Math.random().toString(36).slice(2),
+      name, cat: currentSpotCat, rating: currentSpotRating,
+      price: currentSpotPrice, note: document.getElementById('sp-note').value.trim()
+    };
+    if (currentSpotId) {
+      const idx = entry.spots.findIndex(s => s.id === currentSpotId);
+      if (idx > -1) entry.spots[idx] = spot;
+    } else {
+      entry.spots.push(spot);
+    }
+    save();
+    closeSpotModal();
+    const sec = document.getElementById('spots-'+currentSpotEntryId);
+    if (sec) { sec.innerHTML = renderSpotsSection(entry); sec.classList.add('open'); }
+    const card = document.getElementById('card-'+currentSpotEntryId);
+    if (card) {
+      const btn = card.querySelector('.spots-toggle');
+      if (btn) btn.textContent = `✦ Spots (${entry.spots.length})`;
+    }
+    showSpotPins(entry);
+  }
+
+  function deleteSpot(entryId, spotId) {
+    if (!confirm('Remove this spot?')) return;
+    const entry = entries.find(e => e.id === entryId);
+    if (!entry) return;
+    entry.spots = (entry.spots||[]).filter(s => s.id !== spotId);
+    save();
+    const sec = document.getElementById('spots-'+entryId);
+    if (sec) sec.innerHTML = renderSpotsSection(entry);
+    const card = document.getElementById('card-'+entryId);
+    if (card) {
+      const btn = card.querySelector('.spots-toggle');
+      if (btn) btn.textContent = entry.spots.length ? `✦ Spots (${entry.spots.length})` : '✦ Spots';
+    }
+    if (spotMarkersLayer) spotMarkersLayer.clearLayers();
+    showSpotPins(entry);
+  }
+
+  let spotMarkersLayer = null;
+
+  function showSpotPins(entry) {
+    if (!spotMarkersLayer) spotMarkersLayer = L.layerGroup().addTo(map);
+    spotMarkersLayer.clearLayers();
+    const spots = entry.spots || [];
+    if (!spots.length) return;
+    // Fly to parent entry if it has coords
+    if (entry.lat) map.flyTo([entry.lat, entry.lng], 13, { duration: 1.2 });
+    spots.forEach(s => {
+      const emoji = SPOT_EMOJIS[s.cat] || '📌';
+      const mUrl  = `https://www.google.com/maps/search/${encodeURIComponent(s.name+', '+entry.place+', '+entry.country)}`;
+      geocode(s.name + ', ' + entry.place + ', ' + entry.country).then(coords => {
+        const ll = coords
+          ? [coords.lat, coords.lng]
+          : (entry.lat ? [entry.lat + (Math.random()-0.5)*0.008, entry.lng + (Math.random()-0.5)*0.008] : null);
+        if (!ll) return;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="background:#fff;border:2.5px solid #f7a325;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,0.25);cursor:pointer">${emoji}</div>`,
+          iconSize: [26,26], iconAnchor: [13,13], popupAnchor: [0,-14]
+        });
+        const starsHtml = s.rating ? '★'.repeat(s.rating)+'☆'.repeat(5-s.rating) : '';
+        L.marker(ll, {icon}).bindPopup(`
+          <div class="popup-inner">
+            <div class="popup-type visited" style="color:var(--sun-warm)">${SPOT_LABELS[s.cat]||s.cat}</div>
+            <div class="popup-place">${s.name}</div>
+            <div class="popup-country">📍 ${entry.place}, ${entry.country}</div>
+            ${starsHtml ? `<div class="popup-stars">${starsHtml}${s.price?` · <span style="color:var(--sage-sea,#2a9d8f)">${s.price}</span>`:''}</div>` : ''}
+            ${s.note ? `<div class="popup-note">${s.note}</div>` : ''}
+            <a class="popup-maps" href="${mUrl}" target="_blank" rel="noopener">🗺 Open in Maps</a>
+          </div>`, { maxWidth: 240 }).addTo(spotMarkersLayer);
+      });
+    });
+  }
+
+  document.getElementById('spot-modal').addEventListener('click', ev => {
+    if (ev.target === document.getElementById('spot-modal')) closeSpotModal();
+  });
+  document.getElementById('setup-modal').addEventListener('click', ev => {
+    if (ev.target === document.getElementById('setup-modal')) closeSetup();
+  });
+
+  initMap();
+  setTimeout(() => map.invalidateSize(), 100);
+  load();
+  render();
+  renderMap();
+  // Pull latest from cloud if connected
+  if (syncEnabled) {
+    cloudLoad().then(loaded => { if (loaded) { render(); renderMap(); } });
+    document.getElementById('sync-status').textContent = '☁ Sync on';
+    document.getElementById('sync-status').style.color = 'var(--sage-sea)';
+  }
+  load();
+  render();
+  renderMap();
+
+  // Geocode any existing entries that don't have coords yet (background)
+  async function geocodeMissing() {
+    let changed = false;
+    for (const e of entries) {
+      if (!e.lat) {
+        const coords = await geocode(e.place, e.country);
+        if (coords) { e.lat = coords.lat; e.lng = coords.lng; changed = true; }
+        await new Promise(r => setTimeout(r, 500)); // rate limit
+      }
+    }
+    if (changed) { save(); render(); renderMap(); }
+  }
+  geocodeMissing();
+</script>
+</body>
+</html>
