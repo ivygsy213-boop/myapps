@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>V's Health Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f2ed;--surface:#fff;--surface2:#f0ece5;--surface3:#e8e3db;
+  --text:#1a1714;--text2:#6b6460;--text3:#a09893;
+  --green:#2d6a4f;--green2:#52b788;--green3:#d8f0e7;
+  --amber:#b5621e;--amber2:#fdecd8;
+  --blue:#1d4e89;--blue2:#e3f0fa;
+  --red:#9b2226;--red2:#fbe8e8;
+  --purple:#4c3a8a;--purple2:#ede8f8;
+  --border:rgba(26,23,20,0.1);--radius:16px;--rsm:10px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:90px}
+h1,h2,em{font-family:'DM Serif Display',serif;font-weight:400}
+
+/* HEADER */
+.hdr{background:var(--text);padding:52px 24px 28px;position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.03)}
+.hdr-date{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.hdr-title{font-size:26px;color:#fff;line-height:1.2;margin-bottom:20px}
+.hdr-title em{color:#52b788}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:rgba(255,255,255,.07);border-radius:var(--rsm);padding:10px 8px;text-align:center}
+.stat-val{font-size:18px;font-family:'DM Serif Display',serif;color:#fff;line-height:1}
+.stat-lbl{font-size:9px;color:rgba(255,255,255,.4);margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+.stat-sub{font-size:9px;color:rgba(255,255,255,.25);margin-top:1px}
+
+/* BARS */
+.bars{padding:18px 24px 0}
+.bar-item{margin-bottom:12px}
+.bar-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:4px}
+.bar-meta strong{color:var(--text);font-weight:500}
+.bar-track{height:5px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* NAV */
+.nav{display:flex;gap:6px;padding:16px 24px 0;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;background:var(--surface);border:1.5px solid var(--border);border-radius:99px;padding:6px 14px;font-size:13px;font-family:'DM Sans',sans-serif;color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s}
+.nav-btn.active{background:var(--text);color:#fff;border-color:var(--text)}
+
+/* SECTIONS */
+.sec{display:none;padding:18px 24px 0}
+.sec.active{display:block}
+
+/* CARD */
+.card{background:var(--surface);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px;border:1px solid var(--border)}
+.card-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:12px;font-weight:500}
+
+/* FORM */
+select,input[type=text],input[type=number],textarea{width:100%;background:var(--surface2);border:1.5px solid transparent;border-radius:var(--rsm);padding:10px 14px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none;resize:none}
+select:focus,input:focus,textarea:focus{border-color:#52b788}
+.form-row{display:flex;gap:8px;margin-bottom:8px}
+.form-row>*{flex:1;min-width:0}
+.form-row .short{flex:0 0 86px}
+.btn{width:100%;background:var(--text);color:#fff;border:none;border-radius:var(--rsm);padding:12px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:opacity .15s;margin-top:4px}
+.btn:active,.btn:disabled{opacity:.7}
+.btn.ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
+.btn.green{background:var(--green)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6460' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+
+/* LOG ITEMS */
+.log-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.log-item:last-child{border-bottom:none}
+.log-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.log-name{font-size:14px;font-weight:500;margin-bottom:1px}
+.log-meta{font-size:12px;color:var(--text2)}
+.log-cal{margin-left:auto;font-size:13px;font-weight:500;flex-shrink:0;padding-left:8px}
+.del-x{background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1;padding:0 0 0 4px;flex-shrink:0}
+.badge{display:inline-block;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:99px;margin-left:5px;vertical-align:middle}
+.bb{background:var(--blue2);color:var(--blue)}
+.bs{background:var(--amber2);color:var(--amber)}
+.bl{background:var(--green3);color:var(--green)}
+.bd{background:var(--purple2);color:var(--purple)}
+
+/* WORKOUT LOG */
+.wo-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.wo-item:last-child{border-bottom:none}
+.wo-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.wo-name{font-size:14px;font-weight:500}
+.wo-meta{font-size:12px;color:var(--text2)}
+.wo-cal{margin-left:auto;font-size:12px;color:var(--text2);flex-shrink:0;padding-left:6px}
+
+/* SUGGEST */
+.suggest-item{background:var(--surface2);border-radius:var(--rsm);padding:12px 14px;margin-bottom:8px}
+.suggest-title{font-size:14px;font-weight:500;margin-bottom:3px}
+.suggest-body{font-size:13px;color:var(--text2);line-height:1.55}
+
+/* AI GURU */
+.guru-box{background:var(--text);border-radius:var(--radius);padding:16px 18px;margin-bottom:10px}
+.guru-name{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4);margin-bottom:8px}
+.guru-msg{font-size:14px;color:#fff;line-height:1.65;min-height:48px}
+.guru-input-row{display:flex;gap:8px;margin-top:10px}
+.guru-input-row input{flex:1;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.15);color:#fff;border-radius:var(--rsm);padding:10px 14px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none}
+.guru-input-row input::placeholder{color:rgba(255,255,255,.35)}
+.guru-input-row input:focus{border-color:rgba(255,255,255,.4)}
+.ask-btn{background:#52b788;color:#fff;border:none;border-radius:var(--rsm);padding:10px 16px;font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;white-space:nowrap}
+
+/* PROGRESS RING */
+.ring-row{display:flex;gap:12px;justify-content:center;margin-bottom:16px}
+.ring-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ring-lbl{font-size:11px;color:var(--text2)}
+.ring-val{font-size:12px;font-weight:500;color:var(--text)}
+
+/* WEEK BARS */
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;height:80px;margin-bottom:6px}
+.wk-col{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end}
+.wk-bar-wrap{width:100%;background:var(--surface2);border-radius:4px;flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.wk-bar{width:100%;border-radius:4px;transition:height .4s}
+.wk-lbl{font-size:9px;color:var(--text3)}
+.wk-today{font-weight:500;color:var(--text)}
+.wsr{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid var(--border);color:var(--text2)}
+.wsr:last-child{border-bottom:none}
+.wsr strong{color:var(--text);font-weight:500}
+
+.empty{text-align:center;padding:24px 0;color:var(--text3);font-size:13px;line-height:1.6}
+.info{background:var(--green3);border-radius:var(--rsm);padding:10px 14px;font-size:13px;color:var(--green);line-height:1.5;margin-bottom:10px}
+.warn{background:var(--amber2);border-radius:var(--rsm);padding:10px 14px;font-size:13px;color:var(--amber);line-height:1.5;margin-bottom:10px}
+
+/* WEEKLY PLAN */
+.plan-day{margin-bottom:14px}
+.plan-day-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.plan-badge{font-size:10px;padding:2px 8px;border-radius:99px}
+.plan-item{font-size:13px;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border);display:flex;gap:8px}
+.plan-item:last-child{border-bottom:none}
+.plan-dot{width:4px;height:4px;border-radius:50%;background:var(--text3);margin-top:7px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-date" id="hdr-date"></div>
+  <h1 class="hdr-title">V's Health<br><em>Tracker</em></h1>
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="h-cal">0</div><div class="stat-lbl">kcal</div><div class="stat-sub">of 1600</div></div>
+    <div class="stat"><div class="stat-val" id="h-prot">0g</div><div class="stat-lbl">protein</div><div class="stat-sub">of 120g</div></div>
+    <div class="stat"><div class="stat-val" id="h-wo">0</div><div class="stat-lbl">workouts</div><div class="stat-sub">today</div></div>
+    <div class="stat"><div class="stat-val" id="h-left">1600</div><div class="stat-lbl">kcal left</div><div class="stat-sub">today</div></div>
+  </div>
+</div>
+
+<!-- PROGRESS BARS -->
+<div class="bars">
+  <div class="bar-item">
+    <div class="bar-meta"><span>Calories</span><strong id="b-cal-txt">0 / 1600 kcal</strong></div>
+    <div class="bar-track"><div class="bar-fill" id="b-cal" style="width:0%;background:#1d4e89"></div></div>
+  </div>
+  <div class="bar-item">
+    <div class="bar-meta"><span>Protein</span><strong id="b-prot-txt">0 / 120g</strong></div>
+    <div class="bar-track"><div class="bar-fill" id="b-prot" style="width:0%;background:#2d6a4f"></div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showSec('meals',this)">Meals</button>
+  <button class="nav-btn" onclick="showSec('workout',this)">Workout</button>
+  <button class="nav-btn" onclick="showSec('suggest',this)">Suggestions</button>
+  <button class="nav-btn" onclick="showSec('plan',this)">Weekly plan</button>
+  <button class="nav-btn" onclick="showSec('guru',this)">Ask guru</button>
+  <button class="nav-btn" onclick="showSec('week',this)">Progress</button>
+</div>
+
+<!-- MEALS -->
+<div id="sec-meals" class="sec active">
+  <div class="card">
+    <div class="card-lbl">Log a meal</div>
+    <div class="form-row">
+      <select id="meal-type">
+        <option value="breakfast">Breakfast</option>
+        <option value="snack">Snack</option>
+        <option value="lunch" selected>Lunch</option>
+        <option value="dinner">Dinner</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <select id="food-preset" onchange="applyPreset()">
+        <option value="">— Pick a food —</option>
+        <optgroup label="Your staples">
+          <option value="Farmhouse Fresh Milk|66|3.2|4.8|3.8">Farmhouse Fresh Milk (per 100ml)</option>
+          <option value="Quaker Oat Bran 35 dry|379|12.2|58|9">Oat Bran 35 — dry (per 100g)</option>
+          <option value="Egg|72|6|0.5|5">Egg (1 pc)</option>
+          <option value="Black coffee|5|0.3|0.5|0">Black coffee</option>
+          <option value="Flat white|110|5.5|8|6">Flat white</option>
+          <option value="Latte|120|6|10|5">Latte</option>
+        </optgroup>
+        <optgroup label="Proteins">
+          <option value="Chicken breast air fried|165|31|0|3.6">Chicken breast air fried (per 100g)</option>
+          <option value="Salmon fillet|208|20|0|13">Salmon fillet (per 100g)</option>
+          <option value="Firm tofu|76|8|2|4">Firm tofu (per 100g)</option>
+          <option value="Canned tuna in water|109|24|0|1">Canned tuna (per 100g)</option>
+          <option value="Greek yogurt low fat|59|10|3.6|0.4">Greek yogurt low fat (per 100g)</option>
+          <option value="Edamame shelled|121|11|9|5">Edamame shelled (per 100g)</option>
+          <option value="Prawns|79|17|0|0.9">Prawns (per 100g)</option>
+        </optgroup>
+        <optgroup label="Carbs">
+          <option value="Brown rice cooked|123|2.6|26|1">Brown rice cooked (per 100g)</option>
+          <option value="White rice cooked|130|2.7|28|0.3">White rice cooked (per 100g)</option>
+          <option value="Sourdough toast|270|9|48|3">Sourdough toast (per 100g)</option>
+          <option value="Banana|89|1.1|23|0.3">Banana (per 100g)</option>
+        </optgroup>
+        <optgroup label="Vegetables">
+          <option value="Bak choy|13|1.5|2.2|0.2">Bak choy (per 100g)</option>
+          <option value="Broccoli|34|2.8|7|0.4">Broccoli (per 100g)</option>
+          <option value="Cabbage|25|1.3|6|0.1">Cabbage (per 100g)</option>
+          <option value="Spinach|23|2.9|3.6|0.4">Spinach (per 100g)</option>
+          <option value="Kangkung|19|2.6|3.1|0.3">Kangkung (per 100g)</option>
+          <option value="Avocado|160|2|9|15">Avocado (per 100g)</option>
+          <option value="Tomato|18|0.9|3.9|0.2">Tomato (per 100g)</option>
+          <option value="Cucumber|16|0.7|3.6|0.1">Cucumber (per 100g)</option>
+        </optgroup>
+        <optgroup label="Fruit">
+          <option value="Mixed berries|57|0.7|14|0.3">Mixed berries (per 100g)</option>
+          <option value="Blueberries|57|0.7|14|0.3">Blueberries (per 100g)</option>
+          <option value="Papaya|43|0.5|11|0.3">Papaya (per 100g)</option>
+        </optgroup>
+        <optgroup label="Local & hawker">
+          <option value="Fried meehoon|280|6|38|11">Fried meehoon (per plate)</option>
+          <option value="Chicken rice|480|28|58|14">Chicken rice (per plate)</option>
+          <option value="Nasi lemak with egg|400|12|48|18">Nasi lemak with egg (per pack)</option>
+          <option value="Cabbage soup|30|1.5|4|0.5">Cabbage soup (per bowl)</option>
+          <option value="Teh tarik|130|3.5|22|3.5">Teh tarik (per cup)</option>
+          <option value="Kopi O kosong|10|0.2|2|0">Kopi O kosong (per cup)</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="form-row">
+      <input type="text" id="food-name-in" placeholder="Or type food name..." />
+      <input type="number" id="food-qty" value="100" min="1" placeholder="g" class="short" />
+    </div>
+    <button class="btn" id="add-meal-btn" onclick="addMeal()">+ Add meal</button>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Today's meals</div>
+    <div id="meal-log"><div class="empty">Nothing logged yet. Add your first meal above.</div></div>
+  </div>
+</div>
+
+<!-- WORKOUT -->
+<div id="sec-workout" class="sec">
+  <div class="card">
+    <div class="card-lbl">Log a workout</div>
+    <div class="form-row">
+      <select id="wo-type">
+        <option value="strength">Strength / PT</option>
+        <option value="yoga">Yoga</option>
+        <option value="pilates">Pilates</option>
+        <option value="run">Running / Jog</option>
+        <option value="walk">Brisk walk</option>
+        <option value="cardio">Cardio</option>
+        <option value="tennis">Tennis</option>
+        <option value="swim">Swimming</option>
+        <option value="hiit">HIIT</option>
+        <option value="stretch">Stretching</option>
+      </select>
+      <input type="number" id="wo-mins" value="45" min="1" placeholder="mins" class="short" />
+    </div>
+    <div class="form-row">
+      <input type="text" id="wo-note" placeholder="Optional note (e.g. lower body day)" />
+    </div>
+    <button class="btn green" onclick="addWorkout()">+ Log workout</button>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Today's workouts</div>
+    <div id="wo-log"><div class="empty">No workouts logged today. You've got this!</div></div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">This week's activity</div>
+    <div id="wo-week"><div class="empty">Log workouts to see your weekly activity.</div></div>
+  </div>
+</div>
+
+<!-- SUGGESTIONS -->
+<div id="sec-suggest" class="sec">
+  <div class="card">
+    <div class="card-lbl">Meal suggestions</div>
+    <div id="meal-suggest"><div class="empty">Log some meals to get suggestions.</div></div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Workout suggestion</div>
+    <div id="wo-suggest"><div class="empty">Log today's workouts to get a recommendation.</div></div>
+  </div>
+</div>
+
+<!-- WEEKLY PLAN -->
+<div id="sec-plan" class="sec">
+  <div class="info">Your personalised weekly plan based on your goals: fat loss, muscle definition, feel strong at 40.</div>
+  <div class="card">
+    <div class="card-lbl">Meal plan</div>
+    <div class="plan-day">
+      <div class="plan-day-title">Every day <span class="plan-badge bb">meals</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Breakfast — 2 eggs + oat bran 35g with Farmhouse milk, black coffee or flat white</div></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Mid-morning — Greek yogurt 150g + berries (if hungry)</div></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Lunch — chicken breast 130g (air fried or chili stir fry) + small brown rice 100g + veg</div></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Dinner — salmon or chicken breast 140g + steamed veg + clear soup, no rice</div></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Water — 2–2.5L throughout the day</div></div>
+    </div>
+    <div class="plan-day">
+      <div class="plan-day-title">Watch out for <span class="plan-badge bs">avoid</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Fried meehoon — too much hidden oil. Swap to clear soup noodles or steamed</div></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Caramel latte — 220 kcal and 34g sugar. Stick to flat white or black</div></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Skipping meals — leads to overeating later</div></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Late night eating — cut off at 8pm</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Training plan</div>
+    <div class="plan-day">
+      <div class="plan-day-title">Monday <span class="plan-badge bd">strength — lower</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Squats 3×12 · Romanian deadlift 3×10 · Reverse lunges 3×10 · Glute bridges 3×15</div></div>
+    </div>
+    <div class="plan-day">
+      <div class="plan-day-title">Tuesday <span class="plan-badge bl">light cardio</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Brisk walk or yoga 30–40 min · Stretching 10 min</div></div>
+    </div>
+    <div class="plan-day">
+      <div class="plan-day-title">Wednesday <span class="plan-badge bd">strength — upper</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Push-ups 3×10 · Dumbbell rows 3×12 · Shoulder press 3×10 · Bicep curls 2×12</div></div>
+    </div>
+    <div class="plan-day">
+      <div class="plan-day-title">Thursday <span class="plan-badge bl">rest / yoga</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Gentle yoga or full rest — let your muscles recover</div></div>
+    </div>
+    <div class="plan-day">
+      <div class="plan-day-title">Friday <span class="plan-badge bd">strength — full body</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Deadlift 3×10 · Push-ups 3×10 · Plank 3×30s · Mountain climbers 2×30s</div></div>
+    </div>
+    <div class="plan-day">
+      <div class="plan-day-title">Saturday <span class="plan-badge bl">moderate cardio</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>Jog, swim, or tennis 40–50 min</div></div>
+    </div>
+    <div class="plan-day">
+      <div class="plan-day-title">Sunday <span class="plan-badge bs">full rest</span></div>
+      <div class="plan-item"><div class="plan-dot"></div><div>No exercise — sleep well, eat clean, reset for the week</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ASK GURU -->
+<div id="sec-guru" class="sec">
+  <div class="guru-box">
+    <div class="guru-name">Your diet & fitness guru</div>
+    <div class="guru-msg" id="guru-msg">Hi V! I know your goals, your diet, and your training plan. Ask me anything — what to eat, how to train, why your belly isn't shifting, when to rest. I'm here.</div>
+    <div class="guru-input-row">
+      <input type="text" id="guru-q" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')askGuru()" />
+      <button class="ask-btn" onclick="askGuru()">Ask</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Today's summary for guru</div>
+    <div id="guru-summary" style="font-size:13px;color:var(--text2);line-height:1.7;"></div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div id="sec-week" class="sec">
+  <div class="card">
+    <div class="card-lbl">Calorie intake this week</div>
+    <div class="week-grid" id="week-cal-grid"></div>
+    <div id="week-cal-sum"></div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Workout sessions this week</div>
+    <div class="week-grid" id="week-wo-grid"></div>
+    <div id="week-wo-sum"></div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Milestones</div>
+    <div id="milestones" style="font-size:13px;color:var(--text2);line-height:1.9;"></div>
+  </div>
+</div>
+
+<script>
+const T={cal:1600,prot:120,carb:150};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const MB={breakfast:'bb',snack:'bs',lunch:'bl',dinner:'bd'};
+const DOTS={breakfast:'#1d4e89',snack:'#b5621e',lunch:'#2d6a4f',dinner:'#4c3a8a'};
+const WO_META={
+  strength:{icon:'💪',color:'#4c3a8a',bg:'#ede8f8',cal:200,label:'Strength'},
+  yoga:{icon:'🧘',color:'#2d6a4f',bg:'#d8f0e7',cal:150,label:'Yoga'},
+  pilates:{icon:'🤸',color:'#2d6a4f',bg:'#d8f0e7',cal:160,label:'Pilates'},
+  run:{icon:'🏃',color:'#1d4e89',bg:'#e3f0fa',cal:300,label:'Running'},
+  walk:{icon:'🚶',color:'#1d4e89',bg:'#e3f0fa',cal:120,label:'Walk'},
+  cardio:{icon:'❤️',color:'#9b2226',bg:'#fbe8e8',cal:250,label:'Cardio'},
+  tennis:{icon:'🎾',color:'#b5621e',bg:'#fdecd8',cal:280,label:'Tennis'},
+  swim:{icon:'🏊',color:'#1d4e89',bg:'#e3f0fa',cal:260,label:'Swimming'},
+  hiit:{icon:'🔥',color:'#9b2226',bg:'#fbe8e8',cal:300,label:'HIIT'},
+  stretch:{icon:'🌿',color:'#2d6a4f',bg:'#d8f0e7',cal:60,label:'Stretching'}
+};
+
+let meals=JSON.parse(localStorage.getItem('vht_meals_'+todayKey())||'[]');
+let workouts=JSON.parse(localStorage.getItem('vht_wo_'+todayKey())||'[]');
+let weekData=JSON.parse(localStorage.getItem('vht_week')||'{}');
+
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+function timeStr(){return new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit'})}
+
+function save(){
+  localStorage.setItem('vht_meals_'+todayKey(),JSON.stringify(meals));
+  localStorage.setItem('vht_wo_'+todayKey(),JSON.stringify(workouts));
+  const wk=weekData[todayKey()]||{};
+  wk.cal=meals.reduce((s,e)=>s+e.cal,0);
+  wk.prot=Math.round(meals.reduce((s,e)=>s+e.prot,0)*10)/10;
+  wk.wo=workouts.length;
+  weekData[todayKey()]=wk;
+  localStorage.setItem('vht_week',JSON.stringify(weekData));
+}
+
+function showSec(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='suggest'){renderSuggest();}
+  if(id==='week'){renderWeek();}
+  if(id==='guru'){renderGuruSummary();}
+}
+
+function applyPreset(){
+  const v=document.getElementById('food-preset').value;
+  if(v)document.getElementById('food-name-in').value=v.split('|')[0];
+}
+
+function addMeal(){
+  const preset=document.getElementById('food-preset').value;
+  const nameIn=document.getElementById('food-name-in').value.trim();
+  const qty=parseFloat(document.getElementById('food-qty').value)||100;
+  const meal=document.getElementById('meal-type').value;
+  let e;
+  if(preset){
+    const p=preset.split('|'),sc=qty/100;
+    e={name:p[0],meal,qty:Math.round(qty),cal:Math.round(parseFloat(p[1])*sc),prot:Math.round(parseFloat(p[2])*sc*10)/10,carb:Math.round(parseFloat(p[3])*sc*10)/10,fat:Math.round(parseFloat(p[4])*sc*10)/10,est:false};
+  }else if(nameIn){
+    const sc=qty/100;
+    e={name:nameIn,meal,qty:Math.round(qty),cal:Math.round(150*sc),prot:Math.round(15*sc*10)/10,carb:Math.round(20*sc*10)/10,fat:Math.round(5*sc*10)/10,est:true};
+  }else return;
+  meals.push(e);
+  save();
+  document.getElementById('food-preset').value='';
+  document.getElementById('food-name-in').value='';
+  document.getElementById('food-qty').value='100';
+  renderAll();
+  const btn=document.getElementById('add-meal-btn');
+  btn.textContent='✓ Added!';btn.disabled=true;
+  setTimeout(()=>{btn.textContent='+ Add meal';btn.disabled=false;},1200);
+}
+
+function removeMeal(i){meals.splice(i,1);save();renderAll();}
+
+function addWorkout(){
+  const type=document.getElementById('wo-type').value;
+  const mins=parseInt(document.getElementById('wo-mins').value)||45;
+  const note=document.getElementById('wo-note').value.trim();
+  const meta=WO_META[type];
+  const cal=Math.round(meta.cal*(mins/45));
+  workouts.push({type,mins,note,cal,label:meta.label});
+  save();
+  document.getElementById('wo-note').value='';
+  renderAll();
+}
+
+function removeWorkout(i){workouts.splice(i,1);save();renderAll();}
+
+function renderAll(){
+  const totCal=meals.reduce((s,e)=>s+e.cal,0);
+  const totProt=Math.round(meals.reduce((s,e)=>s+e.prot,0)*10)/10;
+  const totCarb=Math.round(meals.reduce((s,e)=>s+e.carb,0)*10)/10;
+  const calLeft=Math.max(0,T.cal-totCal);
+
+  document.getElementById('h-cal').textContent=totCal;
+  document.getElementById('h-prot').textContent=totProt+'g';
+  document.getElementById('h-wo').textContent=workouts.length;
+  document.getElementById('h-left').textContent=calLeft;
+
+  const cp=Math.min(100,Math.round(totCal/T.cal*100));
+  document.getElementById('b-cal').style.width=cp+'%';
+  document.getElementById('b-cal').style.background=cp>98?'#9b2226':'#1d4e89';
+  document.getElementById('b-prot').style.width=Math.min(100,Math.round(totProt/T.prot*100))+'%';
+  document.getElementById('b-cal-txt').textContent=totCal+' / 1600 kcal';
+  document.getElementById('b-prot-txt').textContent=totProt+' / 120g';
+
+  // Meal log
+  const ml=document.getElementById('meal-log');
+  ml.innerHTML=meals.length===0?'<div class="empty">Nothing logged yet. Add your first meal above.</div>'
+    :meals.map((e,i)=>`<div class="log-item">
+      <div class="log-dot" style="background:${DOTS[e.meal]}"></div>
+      <div style="flex:1;min-width:0;">
+        <div class="log-name">${e.name}<span class="badge ${MB[e.meal]}">${e.meal}</span>${e.est?'<span style="font-size:10px;color:var(--text3);margin-left:4px;">~est</span>':''}</div>
+        <div class="log-meta">${e.qty}g · ${e.prot}g protein · ${e.carb}g carbs</div>
+      </div>
+      <div class="log-cal">${e.cal}</div>
+      <button class="del-x" onclick="removeMeal(${i})">×</button>
+    </div>`).join('');
+
+  // Workout log
+  const wl=document.getElementById('wo-log');
+  wl.innerHTML=workouts.length===0?'<div class="empty">No workouts logged today. You\'ve got this!</div>'
+    :workouts.map((w,i)=>{const m=WO_META[w.type];return`<div class="wo-item">
+      <div class="wo-icon" style="background:${m.bg};color:${m.color}">${m.icon}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="wo-name">${w.label}${w.note?` — <span style="font-weight:400;color:var(--text2)">${w.note}</span>`:''}</div>
+        <div class="wo-meta">${w.mins} min · ~${w.cal} kcal burned</div>
+      </div>
+      <button class="del-x" onclick="removeWorkout(${i})">×</button>
+    </div>`}).join('');
+
+  // Weekly workout summary
+  const thisWeekWo=workouts.length>0?`${workouts.length} session${workouts.length>1?'s':''} logged today`:'Rest day or not yet logged';
+  document.getElementById('wo-week').innerHTML=`<div style="font-size:13px;color:var(--text2);line-height:1.7;">${thisWeekWo}.<br>Aim for 3 strength + 2 cardio sessions per week for best results.</div>`;
+}
+
+function renderSuggest(){
+  const totCal=meals.reduce((s,e)=>s+e.cal,0);
+  const totProt=meals.reduce((s,e)=>s+e.prot,0);
+  const calLeft=T.cal-totCal,protLeft=Math.round(T.prot-totProt);
+  const mealTypes=meals.map(e=>e.meal);
+  const ms=document.getElementById('meal-suggest');
+  if(!meals.length){ms.innerHTML='<div class="empty">Log some meals to get suggestions.</div>';return;}
+  let items=[];
+  if(!mealTypes.includes('breakfast'))items.push({t:'Start with breakfast',b:'2 eggs + oat bran 35g with Farmhouse milk → ~28g protein, ~420 kcal. Non-negotiable!'});
+  if(!mealTypes.includes('lunch')&&calLeft>350)items.push({t:'Lunch — protein + carbs',b:'Chicken breast 130g (air fry or chili stir fry) + brown rice 100g + veg → ~38g protein, ~430 kcal.'});
+  if(!mealTypes.includes('snack')&&calLeft>150&&protLeft>15)items.push({t:'Protein snack',b:'Greek yogurt 150g + blueberries → ~15g protein, ~105 kcal. Good between lunch and dinner.'});
+  if(!mealTypes.includes('dinner')&&calLeft>200)items.push({t:'Dinner — lean and clean',b:`Salmon or chicken 140g + steamed veg + clear soup. No rice at dinner. ${Math.round(calLeft)} kcal remaining.`});
+  if(calLeft<=0)items.push({t:'At your calorie target',b:'Great discipline! Water, green tea, or a small cucumber for the rest of the day.'});
+  if(protLeft<=10&&calLeft>0)items.push({t:'Almost at protein target',b:`Only ${protLeft}g protein left to hit your goal. A boiled egg or small Greek yogurt would close it.`});
+  if(!items.length)items.push({t:"You're on track",b:`${Math.round(calLeft)} kcal and ${protLeft}g protein remaining. Plan your next meal accordingly.`});
+  ms.innerHTML=items.map(s=>`<div class="suggest-item"><div class="suggest-title">${s.t}</div><div class="suggest-body">${s.b}</div></div>`).join('');
+
+  const ws=document.getElementById('wo-suggest');
+  const woTypes=workouts.map(w=>w.type);
+  let woMsg='';
+  if(workouts.length===0)woMsg='No workout yet today. Based on your weekly plan, check the Weekly Plan tab to see what\'s scheduled.';
+  else if(woTypes.includes('strength')&&!woTypes.includes('yoga')&&!woTypes.includes('stretch'))woMsg='Good strength session! Follow it with 10 minutes of stretching to aid recovery and reduce soreness tomorrow.';
+  else if(workouts.length>=2)woMsg='Two sessions today is great but be careful not to overtrain. Make sure you sleep 7–8 hours tonight for full muscle recovery.';
+  else woMsg='Great work today. Rest well tonight and eat enough protein so your muscles can repair and grow overnight.';
+  ws.innerHTML=`<div class="suggest-item"><div class="suggest-body">${woMsg}</div></div>`;
+}
+
+function renderGuruSummary(){
+  const totCal=meals.reduce((s,e)=>s+e.cal,0);
+  const totProt=Math.round(meals.reduce((s,e)=>s+e.prot,0)*10)/10;
+  const calLeft=Math.max(0,T.cal-totCal);
+  const protLeft=Math.max(0,Math.round(T.prot-totProt));
+  const mealList=meals.length>0?meals.map(e=>`${e.meal}: ${e.name} (${e.cal}kcal, ${e.prot}g protein)`).join(' | '):'nothing logged yet';
+  const woList=workouts.length>0?workouts.map(w=>`${w.label} ${w.mins}min`).join(', '):'none';
+  document.getElementById('guru-summary').innerHTML=
+    `Meals: ${mealList}<br>Calories: ${totCal} kcal eaten, ${calLeft} remaining<br>Protein: ${totProt}g eaten, ${protLeft}g remaining<br>Workouts: ${woList}`;
+}
+
+function renderWeek(){
+  const todayDow=new Date().getDay(),tIdx=todayDow===0?6:todayDow-1;
+  let calCols='',woCols='',totCal=0,daysLogged=0,totWo=0,daysActive=0;
+  for(let i=0;i<7;i++){
+    const d=new Date();d.setDate(d.getDate()-(tIdx-i));
+    const key=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    const wd=weekData[key]||{};
+    const cal=wd.cal||0,wo=wd.wo||0;
+    if(cal>0){totCal+=cal;daysLogged++;}
+    if(wo>0){totWo+=wo;daysActive++;}
+    const calPct=cal>0?Math.min(100,Math.round(cal/T.cal*100)):0;
+    const woPct=wo>0?Math.min(100,wo*33):0;
+    const calColor=cal>T.cal?'#9b2226':cal>0?'#2d6a4f':'#e8e3db';
+    const woColor=wo>0?'#4c3a8a':'#e8e3db';
+    const isT=i===tIdx;
+    calCols+=`<div class="wk-col"><div style="font-size:9px;color:var(--text3);text-align:center">${cal>0?cal:''}</div><div class="wk-bar-wrap"><div class="wk-bar" style="height:${calPct}%;background:${calColor}"></div></div><div class="wk-lbl ${isT?'wk-today':''}">${DAYS[i]}</div></div>`;
+    woCols+=`<div class="wk-col"><div style="font-size:9px;color:var(--text3);text-align:center">${wo>0?wo+'×':''}</div><div class="wk-bar-wrap"><div class="wk-bar" style="height:${woPct}%;background:${woColor}"></div></div><div class="wk-lbl ${isT?'wk-today':''}">${DAYS[i]}</div></div>`;
+  }
+  document.getElementById('week-cal-grid').innerHTML=calCols;
+  document.getElementById('week-wo-grid').innerHTML=woCols;
+  const avgCal=daysLogged>0?Math.round(totCal/daysLogged):0;
+  const tag=avgCal>0&&avgCal<=T.cal?'<span style="font-size:10px;background:#d8f0e7;color:#2d6a4f;padding:2px 8px;border-radius:99px;margin-left:6px">on target</span>':avgCal>T.cal?'<span style="font-size:10px;background:#fdecd8;color:#b5621e;padding:2px 8px;border-radius:99px;margin-left:6px">above target</span>':'';
+  document.getElementById('week-cal-sum').innerHTML=`<div class="wsr"><span>Days logged</span><strong>${daysLogged} of 7</strong></div><div class="wsr"><span>Avg calories</span><strong>${avgCal>0?avgCal+' kcal':'—'}${tag}</strong></div>`;
+  document.getElementById('week-wo-sum').innerHTML=`<div class="wsr"><span>Active days</span><strong>${daysActive} of 7</strong></div><div class="wsr"><span>Total sessions</span><strong>${totWo} sessions</strong></div>`;
+
+  const ms=[];
+  if(daysLogged>=3)ms.push('3+ days of meal tracking this week');
+  if(daysActive>=3)ms.push('3+ active days this week');
+  if(totWo>=5)ms.push('5+ workout sessions — excellent consistency');
+  if(avgCal>0&&avgCal<=T.cal)ms.push('Calorie target hit on average');
+  document.getElementById('milestones').innerHTML=ms.length?ms.map(m=>`✓ ${m}`).join('<br>'):'Keep logging — milestones will appear here as you build consistency.';
+}
+
+async function askGuru(){
+  const q=document.getElementById('guru-q').value.trim();
+  if(!q)return;
+  const totCal=meals.reduce((s,e)=>s+e.cal,0);
+  const totProt=Math.round(meals.reduce((s,e)=>s+e.prot,0)*10)/10;
+  const mealList=meals.length>0?meals.map(e=>`${e.meal}: ${e.name} (${e.cal}kcal, ${e.prot}g protein)`).join('; '):'nothing logged yet';
+  const woList=workouts.length>0?workouts.map(w=>`${w.label} ${w.mins}min`).join(', '):'none today';
+  const msg=document.getElementById('guru-msg');
+  msg.textContent='Thinking...';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:1000,
+      system:`You are V's personal diet and fitness guru. You know everything about her:
+- 40-year-old woman, 172cm, 75kg, ~35% body fat
+- Goal: lose fat, build muscle definition, feel strong and look good
+- Based in Kuala Lumpur, Malaysia
+- Drinks Farmhouse Fresh Milk, eats Quaker Oat Bran 35 for breakfast
+- Does PT (personal training), yoga, Pilates, tennis, jogging
+- Likes chilli, eats local Malaysian food
+- Daily targets: 1600 kcal, 120g protein, 150g carbs
+- Has been eating clean for 2+ weeks — 2 eggs breakfast, chicken breast lunch and dinner, rice in small portions, veg
+- Belly fat is the main concern — remind her it's the last to go and takes 6–10 weeks
+- Tend to be hard on herself — be encouraging but honest
+- Suggest Malaysian-friendly foods when relevant
+Respond warmly, directly, like a knowledgeable friend who is also a fitness expert. 2-4 sentences max. No bullet points.`,
+      messages:[{role:'user',content:`Today's meals: ${mealList}. Calories: ${totCal} kcal (${T.cal-totCal} remaining). Protein: ${totProt}g (${Math.round(T.prot-totProt)}g remaining). Today's workouts: ${woList}. Question: ${q}`}]
+    })});
+    const data=await res.json();
+    msg.textContent=data.content?.[0]?.text||'Could not get a response. Try again.';
+  }catch(e){msg.textContent='Connection error. Try again.';}
+  document.getElementById('guru-q').value='';
+}
+
+// Init
+document.getElementById('hdr-date').textContent=new Date().toLocaleDateString('en-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+renderAll();
+</script>
+</body>
+</html>
